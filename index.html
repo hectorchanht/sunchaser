@@ -231,8 +231,7 @@
         .statgrid{ margin:6px 0 8px; }
       }
     </style>
-  <meta name="description" content="玉降系列追日跑酷遊戲 — 夸父逐日，跑得幾遠得幾遠。免費即玩｜繁中・English・日本語・한국어" />
-<meta property="og:title" content="逐日 Sun Chaser｜玉降 JadeFall" />
+  <meta property="og:title" content="逐日 Sun Chaser｜玉降 JadeFall" />
 <meta property="og:description" content="玉降系列追日跑酷遊戲 — 夸父逐日，跑得幾遠得幾遠。免費即玩｜繁中・English・日本語・한국어" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://sunchaser.dawnstudio.app/" />
@@ -1046,9 +1045,9 @@ function update(dt){
   // dash afterimages （殘影） — a fading trail of poses while dashing
   if(P.dashT > 0){
     P.ghostT -= dt;
-    if(P.ghostT <= 0){ GHOSTS.push({ y: P.y, air: P.y < 0, frame: Math.floor(P.animT*9) % 2, t: 0, life: 0.3 }); P.ghostT = 0.035; }
+    if(P.ghostT <= 0){ GHOSTS.push({ x: P.x, y: P.y, air: P.y < 0, frame: Math.floor(P.animT*9) % 2, t: 0, life: 0.3 }); P.ghostT = 0.035; }
   }
-  for(var g2 = GHOSTS.length-1; g2 >= 0; g2--){ GHOSTS[g2].t += dt; if(GHOSTS[g2].t > GHOSTS[g2].life) GHOSTS.splice(g2,1); }
+  for(var g2 = GHOSTS.length-1; g2 >= 0; g2--){ GHOSTS[g2].t += dt; GHOSTS[g2].x -= sp * dt; if(GHOSTS[g2].t > GHOSTS[g2].life) GHOSTS.splice(g2,1); }
 
   // wind particles — spawn rate and streak speed scale with computed speed
   if(WINDS.length < 42 && Math.random() < dt * sp * 0.05){
@@ -1272,7 +1271,7 @@ function render(dt){
   // dash afterimages — fading poses trailing the runner
   GHOSTS.forEach(function(g){
     ctx.globalAlpha = 0.34 * (1 - g.t/g.life);
-    ctx.drawImage(g.air ? sprAir : (g.frame === 0 ? sprRunA : sprRunB), P.x, groundY + g.y - 64, 64, 64);
+    ctx.drawImage(g.air ? sprAir : (g.frame === 0 ? sprRunA : sprRunB), g.x, groundY + g.y - 64, 64, 64);
   });
   ctx.globalAlpha = 1;
 
