@@ -73,6 +73,23 @@
       #stamFill{ background:repeating-linear-gradient(90deg,var(--jade) 0 8px,#2f8a5f 8px 10px); }
       #stamFill.low{ background:repeating-linear-gradient(90deg,var(--danger) 0 8px,#a83a1c 8px 10px); }
       #sunFill{ background:repeating-linear-gradient(90deg,var(--gold) 0 8px,#c49b3e 8px 10px); }
+      /* ---------- difficulty selector (start plaque) ---------- */
+      .diffbar{ display:flex; align-items:center; justify-content:center; gap:8px; margin:0 0 10px; flex-wrap:wrap; }
+      .difflab{ font-size:11px; letter-spacing:.14em; color:var(--ink-dim); }
+      .diffseg{ display:inline-flex; border:1px solid var(--bronze); border-radius:3px; overflow:hidden;
+        box-shadow:inset 0 0 0 1px rgba(0,0,0,.55), 0 2px 0 rgba(0,0,0,.4); }
+      .diffopt{ min-height:44px; min-width:64px; padding:6px 12px; border:0; border-left:1px solid rgba(169,124,63,.55);
+        background:rgba(23,18,13,.82); color:var(--ink-dim); font-family:var(--serif); font-size:14px; letter-spacing:.1em;
+        cursor:pointer; touch-action:manipulation; }
+      .diffopt:first-child{ border-left:0; }
+      .diffopt[aria-checked=true]{ background:var(--bronze); color:#171310; font-weight:900; }
+      .diffopt[data-diff=inferno][aria-checked=true]{ background:var(--danger); color:var(--paper); }
+      .diffopt:focus-visible{ outline:2px solid var(--gold); outline-offset:-2px; }
+      /* ---------- focus lock (shared Dawn component, skinned to the bronze HUD) ---------- */
+      #wrap > .dawn-lock-toggle{ position:absolute; z-index:12; top:calc(6px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right));
+        pointer-events:auto; border-radius:3px; border-color:var(--bronze); background:rgba(23,18,13,.82); color:var(--ink);
+        box-shadow:inset 0 0 0 1px rgba(0,0,0,.55), 0 2px 0 rgba(0,0,0,.4); --dfl-on:var(--jade); --dfl-on-ink:#0d1a12; }
+      #hud{ padding-right:calc(62px + env(safe-area-inset-right)); } /* the lock owns the top-right corner */
       /* ---------- stage ---------- */
       #stage{ position:absolute; inset:0; z-index:1; }
       canvas#game{ width:100%; height:100%; display:block; image-rendering:pixelated; }
@@ -303,6 +320,14 @@
             <span class="pill" id="skinPill" hidden><span class="lab" data-i="itemSkin">外觀「逐日者」</span><span class="val" data-i="skinZero">純外觀 · 零數值</span></span>
             <button class="mini" id="btnEquipSkin" type="button" hidden data-i="skinEquip">換上</button>
           </div>
+          <div class="diffbar" id="diffBar">
+            <span class="difflab" id="diffLab" data-i="diffLab">難度</span>
+            <div class="diffseg" role="radiogroup" aria-labelledby="diffLab">
+              <button class="diffopt" type="button" role="radio" data-diff="normal" aria-checked="true" data-i="diffNormal">平路</button>
+              <button class="diffopt" type="button" role="radio" data-diff="hard" aria-checked="false" data-i="diffHard">烈日</button>
+              <button class="diffopt" type="button" role="radio" data-diff="inferno" aria-checked="false" data-i="diffInferno">十日並出</button>
+            </div>
+          </div>
           <button class="bigbtn" id="btnStart" type="button" data-i="start">起跑</button>
           <div class="ctrls" data-i="ctrls">撳畫面 / 空格 = 跳（可二段跳）· 向右掃 / Shift = 疾走<br/>撞石唔死，但會失體力兼俾洪水追近。</div>
           <div class="ctrls"><span data-i="langlab">語言</span> · <button class="hbtn langBtn" type="button">EN</button></div>
@@ -344,6 +369,10 @@
       </div>
     </div>
 
+<!-- Dawn Focus Lock: the shared copy is the owner; vendor/ is a byte-identical
+     fallback (MD5 pinned in tests/) used only while the shared URL is not served. -->
+<script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
+<script>if(!window.DawnFocusLock) document.write('<script src="vendor/dawn-focus-lock.js"><\/script>');</script>
 <script>
 "use strict";
 /* ============================================================
@@ -367,8 +396,38 @@ var CFG = {
   sunReset: 2600,                    // m — distance restored when caught
   floodSafe: 340,                    // px gap where flood bar reads full-safe
   floodGain: 26,                     // px/s flood closes in at base pace differential
-  grazePx: 26
+  grazePx: 26,
+  floodCrash: 150,                   // px/s the flood closes while you are slowed by a crash
+  floodDash: 190,                    // px/s the gap re-opens while dashing
+  floodDrift: 6                      // px/s the gap re-opens running clean
 };
+/* ---------- difficulty (player-chosen on the start plaque) ----------
+   平路 = the original tuning, byte-for-byte. 烈日 and 十日並出 overwrite
+   concrete CFG numbers; the rules plaque re-renders FROM CFG, so the
+   numbers the player reads are the numbers the run uses. The choice is
+   locked once a run starts (selector lives only on the start plaque). */
+var CFG_BASE = JSON.parse(JSON.stringify(CFG));
+var DIFF_KEY = "zhuri_difficulty";
+var DIFF_IDS = ["normal","hard","inferno"];
+var DIFFS = {
+  normal:  {},
+  hard:    { baseSpeed: 300, speedPerM: 0.062, maxSpeed: 760, stamDrain: 2.8, shardStam: 4, crashStam: 32,
+             crashSlowTime: 0.9, sunSpeed: 11.5, floodCrash: 190, floodDrift: 4 },
+  inferno: { baseSpeed: 360, speedPerM: 0.075, maxSpeed: 880, stamDrain: 3.6, shardStam: 3, crashStam: 40,
+             crashSlowTime: 1.0, sunSpeed: 15, floodCrash: 240, floodDrift: 2 }
+};
+var DIFF = "normal";
+try{ var savedDiff = localStorage.getItem(DIFF_KEY); if(DIFF_IDS.indexOf(savedDiff) >= 0) DIFF = savedDiff; }catch(e){}
+function applyDifficulty(id){
+  if(DIFF_IDS.indexOf(id) < 0) id = "normal";
+  DIFF = id;
+  var k, o = DIFFS[id];
+  for(k in CFG_BASE) CFG[k] = CFG_BASE[k];
+  for(k in o) CFG[k] = o[k];
+  return CFG;
+}
+applyDifficulty(DIFF);
+window.SUNCHASER = { CFG: CFG, CFG_BASE: CFG_BASE, DIFFS: DIFFS, difficulty: function(){ return DIFF; } };
 
 /* ---------- i18n: 繁中 / EN / 日本語 / 한국어 ----------
    UI text only. The impact layer (Japanese onomatopoeia pops:
@@ -382,7 +441,7 @@ var LANG_HTML = { zh:"zh-Hant", en:"en", ja:"ja", ko:"ko" };
 var LANG = "zh";
 try{ var savedLang = localStorage.getItem(LANG_KEY); if(savedLang && LANGS.indexOf(savedLang) >= 0) LANG = savedLang; }catch(e){}
 var T = {
-  zh: { dist:"距離", speed:"速度", shard:"玉片", best:"最佳", pause:"暫停", resume:"繼續跑",
+  zh: { diffLab:"難度", diffNormal:"平路", diffHard:"烈日", diffInferno:"十日並出", lockOn:"已鎖定畫面 — 撳一下解鎖", lockOff:"未鎖定 — 撳一下鎖定畫面", dist:"距離", speed:"速度", shard:"玉片", best:"最佳", pause:"暫停", resume:"繼續跑",
         stam:"體力 STAMINA", sundist:"追日 SUN", flood:"洪水 FLOOD", suns:"追上太陽",
         tagline:"夸父逐日，至死不休。跑到追上太陽——或者俾身後嘅洪水同乾渴追上你。",
         start:"起跑", again:"再逐一次", paused:"喘一口氣", quit:"返起點",
@@ -399,15 +458,16 @@ var T = {
         deathThirst:function(m){ return "體力耗盡——夸父臨死，棄其杖，化為鄧林。你今次跑到 "+m+" 米。"; },
         deathFlood:function(m){ return "洪水咬住了你嘅腳跟。跑快啲、撞少啲，洪水就追唔上。距離 "+m+" 米。"; },
         pauseText:function(d,s){ return "而家跑到 "+d+" m · 離太陽仲有 "+s+" m"; },
-        rules:[
+        rules:function(){ return [
           ["體力每秒", "−"+CFG.stamDrain, " 跑動消耗，歸零力竭"],
           ["拾玉片", "+"+CFG.shardStam, " 體力 · 兼計分"],
           ["疾走 DASH", "−"+CFG.dashCost, " 體力 · 撞碎障礙"],
           ["相撞", "−"+CFG.crashStam, " 體力 · 慢 "+CFG.crashSlowTime+"s"],
           ["太陽逃速", CFG.sunSpeed+" m/s", " 你快過佢先追得近"],
+          ["速度", Math.round(CFG.baseSpeed/CFG.pxPerM*3.6)+"→"+Math.round(CFG.maxSpeed/CFG.pxPerM*3.6)+" km/h", " 起步 → 極速"],
           ["洪水", "身後追尾", " 慢落嚟就會俾佢咬住"]
-        ] },
-  en: { dist:"DIST", speed:"SPEED", shard:"JADE", best:"BEST", pause:"PAUSE", resume:"RESUME",
+        ]; } },
+  en: { diffLab:"Difficulty", diffNormal:"Trail", diffHard:"Blaze", diffInferno:"Ten Suns", lockOn:"Screen locked — tap to unlock", lockOff:"Unlocked — tap to lock the screen", dist:"DIST", speed:"SPEED", shard:"JADE", best:"BEST", pause:"PAUSE", resume:"RESUME",
         stam:"STAMINA", sundist:"SUN CHASE", flood:"FLOOD", suns:"SUNS CAUGHT",
         tagline:"Kuafu chases the sun and will not stop. Catch it — before thirst and the flood behind you catch you first.",
         start:"RUN", again:"CHASE AGAIN", paused:"Catch your breath", quit:"Back to start",
@@ -424,15 +484,16 @@ var T = {
         deathThirst:function(m){ return "Stamina spent — Kuafu fell and his staff became a peach grove. You reached "+m+" m."; },
         deathFlood:function(m){ return "The flood took your heels. Run faster, crash less, and it cannot keep up. Distance "+m+" m."; },
         pauseText:function(d,s){ return "Distance so far: "+d+" m · Sun: "+s+" m to go"; },
-        rules:[
+        rules:function(){ return [
           ["Stamina / sec", "−"+CFG.stamDrain, " while running; zero = collapse"],
           ["Jade shard", "+"+CFG.shardStam, " stamina · and score"],
           ["DASH", "−"+CFG.dashCost, " stamina · smashes obstacles"],
           ["Crash", "−"+CFG.crashStam, " stamina · slowed "+CFG.crashSlowTime+"s"],
           ["Sun flees at", CFG.sunSpeed+" m/s", " outrun it to close in"],
+          ["Speed", Math.round(CFG.baseSpeed/CFG.pxPerM*3.6)+"→"+Math.round(CFG.maxSpeed/CFG.pxPerM*3.6)+" km/h", " start → top"],
           ["The flood", "at your heels", " slow down and it bites"]
-        ] },
-  ja: { dist:"距離", speed:"速度", shard:"玉片", best:"ベスト", pause:"一時停止", resume:"再開する",
+        ]; } },
+  ja: { diffLab:"難易度", diffNormal:"平路", diffHard:"烈日", diffInferno:"十日並出", lockOn:"画面ロック中 — タップで解除", lockOff:"ロック解除中 — タップで画面をロック", dist:"距離", speed:"速度", shard:"玉片", best:"ベスト", pause:"一時停止", resume:"再開する",
         stam:"体力 STAMINA", sundist:"追日 SUN", flood:"洪水 FLOOD", suns:"太陽を捕獲",
         tagline:"夸父は太陽を追い、死ぬまで止まらない。太陽を捕まえろ——渇きと背後の洪水に捕まる前に。",
         start:"スタート", again:"もう一度追う", paused:"一息つく", quit:"スタートへ戻る",
@@ -449,15 +510,16 @@ var T = {
         deathThirst:function(m){ return "体力が尽きた——夸父は死に際、杖を棄て、それは桃の林となった。今回は "+m+" m 走った。"; },
         deathFlood:function(m){ return "洪水が踵を咬んだ。もっと速く、ぶつからずに走れば追いつけない。距離 "+m+" m。"; },
         pauseText:function(d,s){ return "現在 "+d+" m · 太陽まであと "+s+" m"; },
-        rules:[
+        rules:function(){ return [
           ["体力 / 秒", "−"+CFG.stamDrain, " 走ると消耗、ゼロで力尽きる"],
           ["玉片", "+"+CFG.shardStam, " 体力 · スコアにもなる"],
           ["ダッシュ", "−"+CFG.dashCost, " 体力 · 障害物を砕く"],
           ["衝突", "−"+CFG.crashStam, " 体力 · "+CFG.crashSlowTime+"秒 減速"],
           ["太陽の逃げ足", CFG.sunSpeed+" m/s", " 上回る速さで初めて迫れる"],
+          ["速度", Math.round(CFG.baseSpeed/CFG.pxPerM*3.6)+"→"+Math.round(CFG.maxSpeed/CFG.pxPerM*3.6)+" km/h", " スタート → 最高"],
           ["洪水", "背後から追尾", " 遅くなると咬みつかれる"]
-        ] },
-  ko: { dist:"거리", speed:"속도", shard:"옥편", best:"최고 기록", pause:"일시정지", resume:"계속 달리기",
+        ]; } },
+  ko: { diffLab:"난이도", diffNormal:"평지", diffHard:"땡볕", diffInferno:"열 개의 해", lockOn:"화면 잠김 — 탭하여 해제", lockOff:"잠금 해제됨 — 탭하여 화면 잠금", dist:"거리", speed:"속도", shard:"옥편", best:"최고 기록", pause:"일시정지", resume:"계속 달리기",
         stam:"체력 STAMINA", sundist:"추일 SUN", flood:"홍수 FLOOD", suns:"잡은 태양",
         tagline:"과부는 태양을 쫓아 죽을 때까지 멈추지 않는다. 태양을 잡아라 — 갈증과 뒤쫓는 홍수에게 잡히기 전에.",
         start:"출발", again:"다시 쫓기", paused:"숨을 고르다", quit:"처음으로",
@@ -474,14 +536,15 @@ var T = {
         deathThirst:function(m){ return "체력이 다했다 — 과부는 죽음에 이르러 지팡이를 버렸고, 그것은 복숭아 숲이 되었다. 이번 기록은 "+m+" m."; },
         deathFlood:function(m){ return "홍수가 발뒤꿈치를 물었다. 더 빠르게, 덜 부딪히면 따라잡지 못한다. 거리 "+m+" m."; },
         pauseText:function(d,s){ return "지금까지 "+d+" m · 태양까지 "+s+" m 남음"; },
-        rules:[
+        rules:function(){ return [
           ["체력 / 초", "−"+CFG.stamDrain, " 달리는 동안 소모, 0이면 탈진"],
           ["옥편", "+"+CFG.shardStam, " 체력 · 점수도 된다"],
           ["대시", "−"+CFG.dashCost, " 체력 · 장애물을 부순다"],
           ["충돌", "−"+CFG.crashStam, " 체력 · "+CFG.crashSlowTime+"초 감속"],
           ["태양의 도주 속도", CFG.sunSpeed+" m/s", " 더 빨라야 좁혀진다"],
+          ["속도", Math.round(CFG.baseSpeed/CFG.pxPerM*3.6)+"→"+Math.round(CFG.maxSpeed/CFG.pxPerM*3.6)+" km/h", " 출발 → 최고"],
           ["홍수", "뒤에서 추격", " 느려지면 물린다"]
-        ] }
+        ]; } }
 };
 function applyLang(){
   var d = T[LANG];
@@ -491,6 +554,8 @@ function applyLang(){
   document.querySelectorAll(".langBtn").forEach(function(b){ b.textContent = LANG_NEXT_LABEL[LANG]; });
   document.documentElement.lang = LANG_HTML[LANG];
   buildRules();
+  if(typeof renderDifficulty === "function") renderDifficulty();
+  if(typeof LOCK !== "undefined" && LOCK) LOCK.relabel();
   if(typeof updateStarterUI === "function") updateStarterUI();
 }
 function setLang(l){
@@ -503,7 +568,7 @@ function cycleLang(){
   setLang(LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length]);
 }
 function buildRules(){
-  document.getElementById("rulesBox").innerHTML = T[LANG].rules.map(function(r){
+  document.getElementById("rulesBox").innerHTML = T[LANG].rules().map(function(r){
     return '<div class="rule">'+r[0]+' <b>'+r[1]+'</b>'+r[2]+'</div>';
   }).join("");
 }
@@ -876,6 +941,7 @@ function hideOv(id){
 function startRun(){
   clearCeremony(); CER = null;
   reset(); state = "run"; ac();
+  if(LOCK) LOCK.roundStart();
   hideOv("ovStart"); hideOv("ovOver");
   el("ovPause").classList.add("hidden");
   // the start is a moment, not a cut: sunrise flash, dust off the line, the shout
@@ -887,6 +953,7 @@ function startRun(){
 }
 function gameOver(cause){
   state = "over"; SFX.over(); shake(0.7); hitstop = 0.12;
+  if(LOCK) LOCK.roundEnd();
   if(cause === "flood"){ burstKind("splash", P.x + 26, groundY - 26, true); burstKind("splash", P.x + 4, groundY - 6, true); }
   var isRec = distM > best;
   if(isRec) best = Math.floor(distM);
@@ -1022,9 +1089,9 @@ function update(dt){
   }
 
   // flood: closes when you are slow (crash), opens when you dash / run clean
-  if(P.crashT > 0) floodGap -= 150 * dt;
-  else if(P.dashT > 0) floodGap += 190 * dt;
-  else floodGap += 6 * dt;
+  if(P.crashT > 0) floodGap -= CFG.floodCrash * dt;
+  else if(P.dashT > 0) floodGap += CFG.floodDash * dt;
+  else floodGap += CFG.floodDrift * dt;
   floodGap = Math.max(0, Math.min(CFG.floodSafe + 120, floodGap));
   if(floodGap <= 6){ gameOver("flood"); return; }
 
@@ -1389,6 +1456,7 @@ el("btnAgain").addEventListener("click", startRun);
 el("btnResume").addEventListener("click", togglePause);
 el("btnQuit").addEventListener("click", function(){
   state = "ready"; reset();
+  if(LOCK) LOCK.roundEnd();
   el("ovPause").classList.add("hidden"); el("ovOver").classList.add("hidden");
   el("ovStart").classList.remove("hidden"); updateHUD();
 });
@@ -1408,6 +1476,38 @@ function togglePause(){
 }
 el("btnPause").addEventListener("click", togglePause);
 document.addEventListener("visibilitychange", function(){ if(document.hidden && state==="run") togglePause(); });
+
+/* ---------- difficulty selector ---------- */
+function renderDifficulty(){
+  document.querySelectorAll(".diffopt").forEach(function(b){
+    b.setAttribute("aria-checked", b.getAttribute("data-diff") === DIFF ? "true" : "false");
+  });
+}
+function setDifficulty(id){
+  if(state === "run" || state === "pause") return false;   // never mid-round
+  applyDifficulty(id);
+  try{ localStorage.setItem(DIFF_KEY, DIFF); }catch(e){}
+  renderDifficulty(); buildRules(); updateHUD();
+  return true;
+}
+window.setDifficulty = setDifficulty;
+document.querySelectorAll(".diffopt").forEach(function(b){
+  b.addEventListener("click", function(){ setDifficulty(b.getAttribute("data-diff")); });
+});
+
+/* ---------- GAME FOCUS LOCK (Hector GOLD 2026-11-21) ----------
+   One shared Dawn component (DawnFocusLock v1). Top-right corner, above overlays,
+   44px hit / 22px padlock showing the current state; one tap toggles;
+   a round start auto-locks; a round end (fall / quit) releases it. */
+var LOCK = null;
+if(window.DawnFocusLock){
+  LOCK = DawnFocusLock.mount(el("wrap"), {
+    corner: "right", surface: el("wrap"),
+    label: function(locked){ return T[LANG][locked ? "lockOn" : "lockOff"]; }
+  });
+  LOCK.el.id = "btnLock";
+}
+window.SUNCHASER.lock = function(){ return LOCK; };
 
 applyLang();
 saveGame();
