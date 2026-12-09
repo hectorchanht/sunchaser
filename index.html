@@ -369,10 +369,8 @@
       </div>
     </div>
 
-<!-- Dawn Focus Lock: the shared copy is the owner; vendor/ is a byte-identical
-     fallback (MD5 pinned in tests/) used only while the shared URL is not served. -->
+<!-- Dawn Focus Lock: the one shared copy, loaded by URL only (no vendored copy). -->
 <script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
-<script>if(!window.DawnFocusLock) document.write('<script src="vendor/dawn-focus-lock.js"><\/script>');</script>
 <script>
 "use strict";
 /* ============================================================
@@ -1506,6 +1504,15 @@ if(window.DawnFocusLock){
     label: function(locked){ return T[LANG][locked ? "lockOn" : "lockOff"]; }
   });
   LOCK.el.id = "btnLock";
+} else {
+  /* never a silent half-game: the shared lock did not load — say so in its corner; a tap reloads */
+  var lockErr = document.createElement("button");
+  lockErr.type = "button"; lockErr.id = "btnLock"; lockErr.textContent = "!"; lockErr.setAttribute("data-dfl-missing", "true");
+  lockErr.title = "Lock failed to load — tap to reload"; lockErr.setAttribute("aria-label", lockErr.title);
+  lockErr.style.cssText = "position:absolute;top:4px;right:4px;z-index:8;width:44px;height:44px;border-radius:12px;border:1px solid #e06a5a;background:rgba(16,24,20,.88);color:#e06a5a;font-weight:700";
+  lockErr.onclick = function(){ location.reload(); };
+  el("wrap").appendChild(lockErr);
+  console.error("Sun Chaser: shared Dawn Focus Lock did not load");
 }
 window.SUNCHASER.lock = function(){ return LOCK; };
 
