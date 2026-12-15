@@ -203,6 +203,23 @@
         #ovStart .oneline, #ovStart .rules, #ovStart .bigbtn, #ovStart .ctrls{ animation:none; }
         #ovOver .statgrid .pill{ transition:none; }
       }
+      /* ---------- Dawn game chrome (shared DawnGameChrome v1 — Dawn-Design §7): header = HUD, footer = tabs ---------- */
+      #wrap{ --dgc-bg:rgba(23,18,13,.92); --dgc-ink:var(--ink); --dgc-dim:var(--ink-dim); --dgc-line:var(--bronze); --dgc-on:var(--gold); --dgc-font:var(--serif); }
+      .dgc-header #hud{ padding:6px calc(62px + env(safe-area-inset-right)) 6px 10px; }
+      #wrap.has-chrome #meters{ top:calc(var(--dgc-top, 52px) + 8px); }
+      #wrap.has-chrome #touch{ bottom:var(--dgc-bottom, 0px); padding-bottom:12px; }
+      #wrap.has-chrome .overlay{ padding:calc(var(--dgc-top, 0px) + 10px) 18px calc(var(--dgc-bottom, 0px) + 10px); }
+      .dgc-tab{ font-size:15px; letter-spacing:.2em; padding-left:calc(4px + .2em); }
+      .dgc-tab:active{ background:rgba(169,124,63,.22); }
+      #chromeMissing{ position:absolute; left:0; right:0; bottom:0; z-index:11; min-height:52px; border:0; border-top:1px solid var(--danger);
+        background:rgba(23,18,13,.94); color:var(--danger); font-family:var(--serif); font-size:14px; letter-spacing:.06em; cursor:pointer; }
+      /* tab panels (紀錄 / 設定): same plaque, no new visual language */
+      h2.ptitle{ margin:2px 0 12px; font-size:30px; font-weight:900; letter-spacing:.12em; color:var(--paper); text-shadow:0 3px 0 #6d4c1e, 0 6px 18px rgba(0,0,0,.7); }
+      .panel[hidden]{ display:none; }
+      #wrap.panel-open .overlay:not(#ovPanel){ visibility:hidden; } /* one plaque at a time; the one underneath returns with 逐日 */
+      .setrow{ display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:320px; margin:0 auto 10px;
+        padding:8px 12px; background:rgba(0,0,0,.32); border:1px solid rgba(169,124,63,.55); border-radius:3px; font-size:14px; letter-spacing:.1em; }
+      .setrow .hbtn{ min-height:44px; min-width:88px; }
       /* ---------- starter pack (compact card, start screen only) ---------- */
       .starter-card{
         max-width:420px; margin:0 auto 10px; text-align:left;
@@ -276,7 +293,7 @@
         <button class="pill jade" id="btnUseStam" type="button" hidden><span class="lab" data-i="stamItem">體力回復</span><span class="val" id="hStamCount">×0</span><span data-i="useItem">使用</span></button>
         <span class="spacer"></span>
         <button class="hbtn" id="btnPause" type="button" data-i="pause">暫停</button>
-        <button class="hbtn" id="btnSound" type="button">♪ ON</button>
+        <button class="hbtn sndBtn" id="btnSound" type="button">♪ ON</button>
       </div>
 
       <div id="meters">
@@ -367,10 +384,31 @@
           <div class="ctrls"><span data-i="langlab">語言</span> · <button class="hbtn langBtn" type="button">EN</button></div>
         </div>
       </div>
+      <!-- TAB PANELS (footer tabs 紀錄 / 設定; 逐日 = the stage itself) -->
+      <div class="overlay hidden" id="ovPanel">
+        <div class="plaque">
+          <section class="panel" id="pRecords" hidden>
+            <h2 class="ptitle" data-i="recTitle">逐日紀錄</h2>
+            <div class="statgrid">
+              <span class="pill sun"><span class="lab" data-i="best">最佳</span><span class="val" id="rBest">0 m</span></span>
+              <span class="pill jade"><span class="lab" data-i="bestShards">單局最多玉片</span><span class="val" id="rShards">0</span></span>
+              <span class="pill jade"><span class="lab" data-i="walletShard">碎片結餘</span><span class="val" id="rBal">0</span></span>
+              <span class="pill"><span class="lab" data-i="diffLab">難度</span><span class="val" id="rDiff">平路</span></span>
+            </div>
+          </section>
+          <section class="panel" id="pSettings" hidden>
+            <h2 class="ptitle" data-i="setTitle">設定</h2>
+            <div class="setrow"><span data-i="langlab">語言</span><button class="hbtn langBtn" type="button">EN</button></div>
+            <div class="setrow"><span data-i="soundLab">聲音</span><button class="hbtn sndBtn" id="btnSound2" type="button">♪ ON</button></div>
+          </section>
+        </div>
+      </div>
     </div>
 
 <!-- Dawn Focus Lock: the one shared copy, loaded by URL only (no vendored copy). -->
 <script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
+<!-- Dawn Game Chrome: the one shared header + footer tabs (Dawn-Design §7), loaded by URL only. -->
+<script src="https://dawnstudio.app/lib/dawn-game-chrome/v1/dawn-game-chrome.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -439,7 +477,7 @@ var LANG_HTML = { zh:"zh-Hant", en:"en", ja:"ja", ko:"ko" };
 var LANG = "zh";
 try{ var savedLang = localStorage.getItem(LANG_KEY); if(savedLang && LANGS.indexOf(savedLang) >= 0) LANG = savedLang; }catch(e){}
 var T = {
-  zh: { diffLab:"難度", diffNormal:"平路", diffHard:"烈日", diffInferno:"十日並出", lockOn:"已鎖定畫面 — 撳一下解鎖", lockOff:"未鎖定 — 撳一下鎖定畫面", dist:"距離", speed:"速度", shard:"玉片", best:"最佳", pause:"暫停", resume:"繼續跑",
+  zh: { tabRun:"逐日", tabRec:"紀錄", tabSet:"設定", recTitle:"逐日紀錄", setTitle:"設定", bestShards:"單局最多玉片", soundLab:"聲音", chromeMissing:"導覽列載入失敗 — 撳此重新載入", diffLab:"難度", diffNormal:"平路", diffHard:"烈日", diffInferno:"十日並出", lockOn:"已鎖定畫面 — 撳一下解鎖", lockOff:"未鎖定 — 撳一下鎖定畫面", dist:"距離", speed:"速度", shard:"玉片", best:"最佳", pause:"暫停", resume:"繼續跑",
         stam:"體力 STAMINA", sundist:"追日 SUN", flood:"洪水 FLOOD", suns:"追上太陽",
         tagline:"夸父逐日，至死不休。跑到追上太陽——或者俾身後嘅洪水同乾渴追上你。",
         start:"起跑", again:"再逐一次", paused:"喘一口氣", quit:"返起點",
@@ -465,7 +503,7 @@ var T = {
           ["速度", Math.round(CFG.baseSpeed/CFG.pxPerM*3.6)+"→"+Math.round(CFG.maxSpeed/CFG.pxPerM*3.6)+" km/h", " 起步 → 極速"],
           ["洪水", "身後追尾", " 慢落嚟就會俾佢咬住"]
         ]; } },
-  en: { diffLab:"Difficulty", diffNormal:"Trail", diffHard:"Blaze", diffInferno:"Ten Suns", lockOn:"Screen locked — tap to unlock", lockOff:"Unlocked — tap to lock the screen", dist:"DIST", speed:"SPEED", shard:"JADE", best:"BEST", pause:"PAUSE", resume:"RESUME",
+  en: { tabRun:"Run", tabRec:"Records", tabSet:"Settings", recTitle:"Records", setTitle:"Settings", bestShards:"MOST JADE / RUN", soundLab:"Sound", chromeMissing:"Navigation failed to load — tap to reload", diffLab:"Difficulty", diffNormal:"Trail", diffHard:"Blaze", diffInferno:"Ten Suns", lockOn:"Screen locked — tap to unlock", lockOff:"Unlocked — tap to lock the screen", dist:"DIST", speed:"SPEED", shard:"JADE", best:"BEST", pause:"PAUSE", resume:"RESUME",
         stam:"STAMINA", sundist:"SUN CHASE", flood:"FLOOD", suns:"SUNS CAUGHT",
         tagline:"Kuafu chases the sun and will not stop. Catch it — before thirst and the flood behind you catch you first.",
         start:"RUN", again:"CHASE AGAIN", paused:"Catch your breath", quit:"Back to start",
@@ -491,7 +529,7 @@ var T = {
           ["Speed", Math.round(CFG.baseSpeed/CFG.pxPerM*3.6)+"→"+Math.round(CFG.maxSpeed/CFG.pxPerM*3.6)+" km/h", " start → top"],
           ["The flood", "at your heels", " slow down and it bites"]
         ]; } },
-  ja: { diffLab:"難易度", diffNormal:"平路", diffHard:"烈日", diffInferno:"十日並出", lockOn:"画面ロック中 — タップで解除", lockOff:"ロック解除中 — タップで画面をロック", dist:"距離", speed:"速度", shard:"玉片", best:"ベスト", pause:"一時停止", resume:"再開する",
+  ja: { tabRun:"走る", tabRec:"記録", tabSet:"設定", recTitle:"記録", setTitle:"設定", bestShards:"1回の最多玉片", soundLab:"サウンド", chromeMissing:"ナビの読み込みに失敗 — タップで再読み込み", diffLab:"難易度", diffNormal:"平路", diffHard:"烈日", diffInferno:"十日並出", lockOn:"画面ロック中 — タップで解除", lockOff:"ロック解除中 — タップで画面をロック", dist:"距離", speed:"速度", shard:"玉片", best:"ベスト", pause:"一時停止", resume:"再開する",
         stam:"体力 STAMINA", sundist:"追日 SUN", flood:"洪水 FLOOD", suns:"太陽を捕獲",
         tagline:"夸父は太陽を追い、死ぬまで止まらない。太陽を捕まえろ——渇きと背後の洪水に捕まる前に。",
         start:"スタート", again:"もう一度追う", paused:"一息つく", quit:"スタートへ戻る",
@@ -517,7 +555,7 @@ var T = {
           ["速度", Math.round(CFG.baseSpeed/CFG.pxPerM*3.6)+"→"+Math.round(CFG.maxSpeed/CFG.pxPerM*3.6)+" km/h", " スタート → 最高"],
           ["洪水", "背後から追尾", " 遅くなると咬みつかれる"]
         ]; } },
-  ko: { diffLab:"난이도", diffNormal:"평지", diffHard:"땡볕", diffInferno:"열 개의 해", lockOn:"화면 잠김 — 탭하여 해제", lockOff:"잠금 해제됨 — 탭하여 화면 잠금", dist:"거리", speed:"속도", shard:"옥편", best:"최고 기록", pause:"일시정지", resume:"계속 달리기",
+  ko: { tabRun:"달리기", tabRec:"기록", tabSet:"설정", recTitle:"기록", setTitle:"설정", bestShards:"한 판 최다 옥편", soundLab:"사운드", chromeMissing:"내비게이션 로드 실패 — 탭하여 새로고침", diffLab:"난이도", diffNormal:"평지", diffHard:"땡볕", diffInferno:"열 개의 해", lockOn:"화면 잠김 — 탭하여 해제", lockOff:"잠금 해제됨 — 탭하여 화면 잠금", dist:"거리", speed:"속도", shard:"옥편", best:"최고 기록", pause:"일시정지", resume:"계속 달리기",
         stam:"체력 STAMINA", sundist:"추일 SUN", flood:"홍수 FLOOD", suns:"잡은 태양",
         tagline:"과부는 태양을 쫓아 죽을 때까지 멈추지 않는다. 태양을 잡아라 — 갈증과 뒤쫓는 홍수에게 잡히기 전에.",
         start:"출발", again:"다시 쫓기", paused:"숨을 고르다", quit:"처음으로",
@@ -555,6 +593,9 @@ function applyLang(){
   if(typeof renderDifficulty === "function") renderDifficulty();
   if(typeof LOCK !== "undefined" && LOCK) LOCK.relabel();
   if(typeof updateStarterUI === "function") updateStarterUI();
+  if(typeof CHROME !== "undefined" && CHROME) CHROME.relabel();
+  if(typeof PANEL !== "undefined" && PANEL === "records") renderRecords();
+  var cm = document.getElementById("chromeMissing"); if(cm) cm.textContent = d.chromeMissing;
 }
 function setLang(l){
   if(LANGS.indexOf(l) < 0) return;
@@ -938,6 +979,7 @@ function hideOv(id){
 }
 function startRun(){
   clearCeremony(); CER = null;
+  if(PANEL) toRunTab();
   reset(); state = "run"; ac();
   if(LOCK) LOCK.roundStart();
   hideOv("ovStart"); hideOv("ovOver");
@@ -1432,7 +1474,7 @@ document.addEventListener("keydown", function(e){
   if(e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW"){ e.preventDefault(); if(state==="run") jump(); else if(state==="ready") startRun(); }
   if(e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "ArrowRight" || e.code === "KeyD"){ if(state==="run") dash(); }
   if(e.code === "Enter"){ if(state==="over" && CER && !CER.done) finishCeremony(); else if(state==="ready" || state==="over") startRun(); }
-  if(e.code === "KeyP" || e.code === "Escape"){ togglePause(); }
+  if(e.code === "KeyP" || e.code === "Escape"){ if(PANEL){ toRunTab(); return; } togglePause(); }
 });
 function bindBtn(id, fn){
   var b = el(id);
@@ -1459,9 +1501,12 @@ el("btnQuit").addEventListener("click", function(){
   el("ovStart").classList.remove("hidden"); updateHUD();
 });
 document.querySelectorAll(".langBtn").forEach(function(b){ b.addEventListener("click", cycleLang); });
-el("btnSound").addEventListener("click", function(){
-  soundOn = !soundOn; el("btnSound").textContent = soundOn ? "♪ ON" : "♪ OFF"; if(soundOn) ac();
-});
+function toggleSound(){
+  soundOn = !soundOn;
+  document.querySelectorAll(".sndBtn").forEach(function(b){ b.textContent = soundOn ? "♪ ON" : "♪ OFF"; });
+  if(soundOn) ac();
+}
+document.querySelectorAll(".sndBtn").forEach(function(b){ b.addEventListener("click", toggleSound); });
 function togglePause(){
   if(state === "run"){
     state = "pause";
@@ -1515,6 +1560,55 @@ if(window.DawnFocusLock){
   console.error("Sun Chaser: shared Dawn Focus Lock did not load");
 }
 window.SUNCHASER.lock = function(){ return LOCK; };
+
+/* ---------- Dawn game chrome (Dawn-Design §7, conv-482) ----------
+   The one shared DawnGameChrome v1: header along the top = this game's HUD (moved in,
+   listeners kept), footer tabs along the bottom = primary nav. 逐日 is the stage itself;
+   紀錄 / 設定 open a plaque over it. Leaving the stage mid-run pauses the run (never a
+   silent lost run); coming back shows the pause plaque so the player resumes on purpose. */
+var CHROME = null, PANEL = null;
+function renderRecords(){
+  var d = T[LANG];
+  el("rBest").textContent = best + " m";
+  el("rShards").textContent = String(bestShards);
+  el("rBal").textContent = String(shardBalance);
+  el("rDiff").textContent = d["diff" + DIFF.charAt(0).toUpperCase() + DIFF.slice(1)];
+}
+function showPanel(key){
+  PANEL = key || null;
+  el("pRecords").hidden = PANEL !== "records";
+  el("pSettings").hidden = PANEL !== "settings";
+  if(PANEL === "records") renderRecords();
+  el("ovPanel").classList.toggle("hidden", !PANEL);
+  el("wrap").classList.toggle("panel-open", !!PANEL);
+}
+function toRunTab(){ showPanel(null); if(CHROME) CHROME.setActive("run"); }
+function onTab(key){
+  if(key === "run"){ showPanel(null); return; }
+  if(state === "run") togglePause();
+  showPanel(key);
+}
+if(window.DawnGameChrome){
+  CHROME = DawnGameChrome.mount(el("wrap"), {
+    adopt: "#hud", active: "run", lang: function(){ return LANG; }, onTab: onTab,
+    tabs: [
+      { key: "run",      label: function(){ return T[LANG].tabRun; } },
+      { key: "records",  label: function(){ return T[LANG].tabRec; } },
+      { key: "settings", label: function(){ return T[LANG].tabSet; } }
+    ]
+  });
+  el("wrap").classList.add("has-chrome");
+} else {
+  /* never a silent half-shell: the shared chrome did not load — say so where the tabs belong; a tap reloads */
+  var cmiss = document.createElement("button");
+  cmiss.type = "button"; cmiss.id = "chromeMissing"; cmiss.setAttribute("data-dgc-missing", "true");
+  cmiss.onclick = function(){ location.reload(); };
+  el("wrap").appendChild(cmiss);
+  el("touch").style.bottom = "52px";
+  console.error("Sun Chaser: shared Dawn Game Chrome did not load");
+}
+window.SUNCHASER.chrome = function(){ return CHROME; };
+window.SUNCHASER.panel = function(){ return PANEL; };
 
 applyLang();
 saveGame();
