@@ -6,6 +6,8 @@
 //   (iii) leaving the stage mid-run pauses it (no lost run), one plaque at a time, 逐日 brings the pause plaque back
 //   (iv)  tabs follow the language cycle; 紀錄 prints the saved records; 設定 sound + language work
 //   (v)   if the shared chrome fails to load, the tab row says so (tap reloads) and the game still starts
+//   (vi)  design lint T7/T11/T12: the how-to sits in a closed <details>; meters + DASH/JUMP are hidden on the start
+//         plaque (nothing under it) and shown once the run starts; the flood meter prints a value, never a bare "—"
 // plus: the shared lib is served at its URL with the pinned MD5, and the page carries no vendored copy.
 //
 //   node tests/game-chrome.test.mjs              local (static server on the repo)
@@ -88,9 +90,18 @@ for (const vp of [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
   check("(ii) JUMP/DASH sit above the tabs", tc.bottom <= nv.top, `jump ${tc.bottom} tabs ${nv.top}`);
   check("(ii) focus lock stays on top of the header (reachable)", await page.evaluate(() => { const b = document.getElementById("btnLock").getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!e && !!e.closest("#btnLock"); }) && lk.top < hd.bottom);
   check("(ii) start plaque sits between header and tabs", await page.evaluate(() => { const p = document.querySelector("#ovStart .plaque").getBoundingClientRect(), h = document.getElementById("dgcHeader").getBoundingClientRect(), n = document.getElementById("dgcTabs").getBoundingClientRect(); return p.top >= h.bottom && p.bottom <= n.top; }));
+  // (vi) before the run
+  const vis = (sel) => page.evaluate((q) => getComputedStyle(document.querySelector(q)).visibility, sel);
+  const howTo = await page.evaluate(() => { const d = document.getElementById("howTo"), b = d && d.querySelector("summary"); return d && { tag: d.tagName, open: d.open, sum: b && b.getBoundingClientRect().height, prose: d.querySelector("[data-i=ctrls]").textContent }; });
+  check("(vi) T7 how-to prose sits in a closed <details> with a visible summary", howTo && howTo.tag === "DETAILS" && !howTo.open && howTo.sum >= 24 && /空格/.test(howTo.prose), JSON.stringify(howTo));
+  check("(vi) T7 no how-to prose left on the start plaque surface", await page.evaluate(() => [...document.querySelectorAll("#ovStart [data-i=ctrls]")].every((e) => e.closest("details#howTo"))));
+  check("(vi) T11 meters + DASH/JUMP hidden under the start plaque", (await vis("#meters")) === "hidden" && (await vis("#touch")) === "hidden");
   // (iii)
   await page.click("#btnStart"); await page.waitForTimeout(400);
   check("(iii) run started on 逐日", (await st(page)).state === "run");
+  check("(vi) T11 meters + DASH/JUMP shown once the run starts", (await vis("#meters")) === "visible" && (await vis("#touch")) === "visible");
+  const fv = await page.evaluate(() => document.getElementById("floodVal").textContent);
+  check("(vi) T12 flood meter prints the gap (N m / 迫近), never a bare placeholder", /^\d+ m$|迫近/.test(fv), fv);
   await page.click("#dgcTab-records"); await page.waitForTimeout(150);
   let s = await st(page);
   check("(iii) 紀錄 mid-run pauses the run and opens the panel", s.state === "pause" && s.panel === "records" && s.panelShown && s.active === "records", JSON.stringify(s));

@@ -155,6 +155,16 @@
       }
       .bigbtn:active{ transform:translateY(3px); box-shadow:0 1px 0 #5f421c; }
       .ctrls{ margin-top:12px; font-size:12.5px; color:var(--ink-dim); line-height:1.7; font-family:var(--mono); letter-spacing:.03em; }
+      /* how-to lives behind a disclosure (design lint T7, conv-427): one tap opens it, the surface stays clean */
+      .howto summary{ cursor:pointer; display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:0 10px; list-style:none;
+        border:1px solid rgba(169,124,63,.55); border-radius:3px; color:var(--ink); letter-spacing:.14em; }
+      .howto summary::-webkit-details-marker{ display:none; }
+      .howto summary::before{ content:"▸"; color:var(--gold); transition:transform .2s ease; }
+      .howto[open] summary::before{ transform:rotate(90deg); }
+      .howto summary:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+      .howto > div{ margin-top:6px; }
+      /* the run meters and DASH/JUMP carry nothing before the first run, and the start plaque sits over them (design lint T11) */
+      #wrap:has(#ovStart:not(.hidden)) #meters, #wrap:has(#ovStart:not(.hidden)) #touch{ visibility:hidden; }
       .statgrid{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:10px 0 14px; }
       .statgrid .pill{ font-size:15px; padding:7px 14px; }
       .newrec{
@@ -306,7 +316,7 @@
           <div class="track"><div class="fill" id="sunFill"></div></div>
         </div>
         <div class="meter" style="flex:.7">
-          <div class="mlab"><span data-i="flood">洪水 FLOOD</span><span class="mval" id="floodVal">—</span></div>
+          <div class="mlab"><span data-i="flood">洪水 FLOOD</span><span class="mval" id="floodVal">0 m</span></div>
           <div class="track"><div class="fill" id="floodFill" style="background:repeating-linear-gradient(90deg,#4d7fa8 0 8px,#3a6487 8px 10px)"></div></div>
         </div>
       </div>
@@ -346,7 +356,7 @@
             </div>
           </div>
           <button class="bigbtn" id="btnStart" type="button" data-i="start">起跑</button>
-          <div class="ctrls" data-i="ctrls">撳畫面 / 空格 = 跳（可二段跳）· 向右掃 / Shift = 疾走<br/>撞石唔死，但會失體力兼俾洪水追近。</div>
+          <details class="ctrls howto" id="howTo"><summary data-i="howto">操作</summary><div data-i="ctrls">撳畫面 / 空格 = 跳（可二段跳）· 向右掃 / Shift = 疾走<br/>撞石唔死，但會失體力兼俾洪水追近。</div></details>
           <div class="ctrls"><span data-i="langlab">語言</span> · <button class="hbtn langBtn" type="button">EN</button></div>
         </div>
       </div>
@@ -481,7 +491,7 @@ var T = {
         stam:"體力 STAMINA", sundist:"追日 SUN", flood:"洪水 FLOOD", suns:"追上太陽",
         tagline:"夸父逐日，至死不休。跑到追上太陽——或者俾身後嘅洪水同乾渴追上你。",
         start:"起跑", again:"再逐一次", paused:"喘一口氣", quit:"返起點",
-        ctrls:"撳畫面 / 空格 = 跳（可二段跳）· 向右掃 / Shift = 疾走<br/>撞石唔死，但會失體力兼俾洪水追近。",
+        howto:"操作", ctrls:"撳畫面 / 空格 = 跳（可二段跳）· 向右掃 / Shift = 疾走<br/>撞石唔死，但會失體力兼俾洪水追近。",
         againhint:"撳 Enter 即刻再跑", langlab:"語言",
         newrec:"新記録！ NEW RECORD", dashb:"DASH", jumpb:"JUMP", pausekick:"一時 · PAUSED",
         floodClose:"迫近！", skip:"撳任意處跳過結算",
@@ -507,7 +517,7 @@ var T = {
         stam:"STAMINA", sundist:"SUN CHASE", flood:"FLOOD", suns:"SUNS CAUGHT",
         tagline:"Kuafu chases the sun and will not stop. Catch it — before thirst and the flood behind you catch you first.",
         start:"RUN", again:"CHASE AGAIN", paused:"Catch your breath", quit:"Back to start",
-        ctrls:"Tap / Space = jump (double-jump ok) · Swipe right / Shift = dash<br/>Crashing won't kill you — it drains stamina and lets the flood close in.",
+        howto:"Controls", ctrls:"Tap / Space = jump (double-jump ok) · Swipe right / Shift = dash<br/>Crashing won't kill you — it drains stamina and lets the flood close in.",
         againhint:"Press Enter to run again", langlab:"Language",
         newrec:"NEW RECORD!", dashb:"DASH", jumpb:"JUMP", pausekick:"PAUSED",
         floodClose:"CLOSE!", skip:"Tap anywhere to skip",
@@ -533,7 +543,7 @@ var T = {
         stam:"体力 STAMINA", sundist:"追日 SUN", flood:"洪水 FLOOD", suns:"太陽を捕獲",
         tagline:"夸父は太陽を追い、死ぬまで止まらない。太陽を捕まえろ——渇きと背後の洪水に捕まる前に。",
         start:"スタート", again:"もう一度追う", paused:"一息つく", quit:"スタートへ戻る",
-        ctrls:"画面タップ / スペース = ジャンプ（2段ジャンプ可）· 右スワイプ / Shift = ダッシュ<br/>岩にぶつかっても死なないが、体力が減って洪水が迫る。",
+        howto:"操作方法", ctrls:"画面タップ / スペース = ジャンプ（2段ジャンプ可）· 右スワイプ / Shift = ダッシュ<br/>岩にぶつかっても死なないが、体力が減って洪水が迫る。",
         againhint:"Enterでもう一度走る", langlab:"言語",
         newrec:"新記録！", dashb:"ダッシュ", jumpb:"ジャンプ", pausekick:"一時停止 · PAUSED",
         floodClose:"接近！", skip:"タップでスキップ",
@@ -559,7 +569,7 @@ var T = {
         stam:"체력 STAMINA", sundist:"추일 SUN", flood:"홍수 FLOOD", suns:"잡은 태양",
         tagline:"과부는 태양을 쫓아 죽을 때까지 멈추지 않는다. 태양을 잡아라 — 갈증과 뒤쫓는 홍수에게 잡히기 전에.",
         start:"출발", again:"다시 쫓기", paused:"숨을 고르다", quit:"처음으로",
-        ctrls:"화면 탭 / 스페이스 = 점프 (2단 점프 가능) · 오른쪽 스와이프 / Shift = 대시<br/>바위에 부딪혀도 죽지 않지만, 체력이 줄고 홍수가 다가온다.",
+        howto:"조작법", ctrls:"화면 탭 / 스페이스 = 점프 (2단 점프 가능) · 오른쪽 스와이프 / Shift = 대시<br/>바위에 부딪혀도 죽지 않지만, 체력이 줄고 홍수가 다가온다.",
         againhint:"Enter를 눌러 바로 다시 달리기", langlab:"언어",
         newrec:"신기록!", dashb:"대시", jumpb:"점프", pausekick:"일시정지 · PAUSED",
         floodClose:"접근 중!", skip:"아무 곳이나 탭하면 건너뜀",
@@ -1257,7 +1267,7 @@ function updateHUD(){
   el("sunFill").style.width = Math.max(0, Math.min(100, (1 - sunM/CFG.sunStart)*100)) + "%";
   var fpct = Math.max(0, Math.min(100, floodGap / CFG.floodSafe * 100));
   el("floodFill").style.width = fpct + "%";
-  el("floodVal").textContent = floodGap < 90 ? T[LANG].floodClose : "—";
+  el("floodVal").textContent = floodGap < 90 ? T[LANG].floodClose : Math.round(floodGap / CFG.pxPerM) + " m";
 }
 el("hBest").textContent = best + " m";
 
