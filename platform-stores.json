@@ -1,0 +1,10 @@
+{
+ "_doc": "Non-schema stores of this repo (platform-separation gate, agent-board tools/platform-separation; canon Dawn-App-Playbook §A). One line per store found in shipped code. Each store takes one verdict: \"ok\": \"<why it holds no platform data>\", \"single\": \"<platform>\", or \"source\": {\"field\": \"source\", \"required\": true} / {\"keyPrefix\": \"uid\", \"sep\": \":\"}. Dawn shared-layer stores live in shared-stores.json, not here. Re-draft: node tools/platform-separation/gate.js declare <repo>.",
+ "stores": [
+ {"kind":"localStorage","name":"zhuri_lang","file":"index.html:613","ok":"UI language preference"},
+ {"kind":"localStorage","name":"zhuri_save_v1","file":"index.html:827","ok":"game save slot"},
+ {"kind":"localStorage","name":"zhuri_best_m","file":"index.html:828","ok":"game best score / wallet (own progress)"},
+ {"kind":"localStorage","name":"zhuri_best_shards","file":"index.html:829","ok":"game best score / wallet (own progress)"},
+ {"kind":"localStorage","name":"zhuri_difficulty","file":"index.html:1542","ok":"game difficulty preference"}
+ ]
+}
