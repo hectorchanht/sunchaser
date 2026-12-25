@@ -1,0 +1,16 @@
+{
+  "surfaces": [
+    {
+      "surface": "index.html",
+      "primaryAction": { "label": "起跑 (play glyph)", "selector": "#btnStart" },
+      "automated": [
+        { "step": "pick a difficulty", "by": "the last choice is stored (zhuri_difficulty) and preselected; first run starts on 平路" },
+        { "step": "lock the page against scrolling", "by": "Dawn Focus Lock roundStart()/roundEnd() on run start, end, quit and tab open" },
+        { "step": "bank shards and records", "by": "gameOver() writes them to the save without a tap" },
+        { "step": "pause when leaving", "by": "visibilitychange and footer tabs pause the run" }
+      ],
+      "userEffort": ["1 tap to start a run", "1 tap to jump, 1 swipe or tap to dash", "1 tap to run again after a fall", "1 tap on the info tab to read what a glyph means"],
+      "evaluated": "2026-12-25"
+    }
+  ]
+}
