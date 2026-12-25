@@ -24,9 +24,6 @@ const ROOT = resolve(process.env.SUNCHASER_ROOT || join(dirname(fileURLToPath(im
 
 const KNOWN_BUGS = new Set([
   "ceremony: a quick restart is not covered by the old game-over plaque",
-  "keyboard: typing DAWN222 in the redeem box enters the code and starts no run",
-  "keyboard: Enter in the redeem box does not also start a run",
-  "keyboard: Enter on a focused difficulty button picks it, starts no run",
   "quit: quitting within 300 ms of the start still shows the start plaque",
   "resize: an obstacle already on the road stays on the ground line",
 ]);
@@ -83,16 +80,16 @@ async function ceremonySuite() {
   const board = () => page.evaluate(() => ({
     nums: ["oDist", "oShard", "oSuns", "oBest"].map((i) => el(i).textContent), done: !!(CER && CER.done),
     pre: document.querySelectorAll("#ovOver .pill.pre").length, rec: el("newRec").classList.contains("show"),
-    hint: el("skipHint").classList.contains("gone"), state, over: !__hidden("ovOver"),
+    state, over: !__hidden("ovOver"),
   }));
 
   await die(777.7, 12, 2);
   await page.waitForFunction(() => !__hidden("ovOver") && !CER.done);
   let s = await board();
-  check("ceremony: rows start hidden, with the skip hint and no record banner yet", s.pre > 0 && !s.rec && !s.hint, J(s));
+  check("ceremony: rows start hidden, no record banner yet", s.pre > 0 && !s.rec, J(s));
   await page.waitForFunction(() => CER.done, null, { timeout: 8000 });
   s = await board();
-  check("ceremony: with no input it lands on the exact run numbers", J(s.nums) === J(["777 m", "12", "2", "777 m"]) && s.pre === 0 && s.hint, J(s));
+  check("ceremony: with no input it lands on the exact run numbers", J(s.nums) === J(["777 m", "12", "2", "777 m"]) && s.pre === 0, J(s));
   check("ceremony: the record banner is the finale of a record run", s.rec, J(s));
   await page.waitForTimeout(200);
   s = await board();
@@ -100,10 +97,10 @@ async function ceremonySuite() {
 
   await die(50, 3, 0);
   await page.waitForFunction(() => !__hidden("ovOver") && CER && !CER.done);
-  await page.locator("#deathLine").click();
+  await page.locator("#overTitle").click();
   s = await board();
   check("ceremony: a tap skips to the exact numbers and does not restart", s.done && s.state === "over" && J(s.nums) === J(["50 m", "3", "0", "777 m"]) && !s.rec, J(s));
-  await page.locator("#deathLine").click();
+  await page.locator("#overTitle").click();
   s = await board();
   check("ceremony: a second tap on the plaque does not restart either", s.state === "over" && s.over, J(s));
 
@@ -154,12 +151,14 @@ async function keyboardSuite() {
   check("keyboard: Space and Enter start a run from the title", st.every((x) => x === "run"), J(st));
 
   await page.reload(); await page.waitForFunction(() => !!document.getElementById("dawnRedeemInput"));
+  await page.evaluate(() => showPanel("settings"));
   await page.locator("#dawnRedeemInput").click();
   await page.keyboard.type("DAWN222");
   let s = await page.evaluate(() => ({ state, val: document.getElementById("dawnRedeemInput").value }));
   check("keyboard: typing DAWN222 in the redeem box enters the code and starts no run", s.state === "ready" && s.val === "DAWN222", J(s));
 
   await page.reload(); await page.waitForFunction(() => !!document.getElementById("dawnRedeemInput"));
+  await page.evaluate(() => showPanel("settings"));
   await page.locator("#dawnRedeemInput").fill("DAWN222");
   await page.keyboard.press("Enter");
   s = await page.evaluate(() => ({ state, unlocked: dawnTesterUnlocked() }));
@@ -239,6 +238,7 @@ async function i18nSuite() {
       keys.filter((k) => !ref.includes(k)).forEach((k) => out.diff.push(`${l} extra ${k}`));
       keys.filter((k) => T[l][k] === "").forEach((k) => out.diff.push(`${l} empty ${k}`));
       document.querySelectorAll("[data-i]").forEach((e) => { if (typeof T[l][e.dataset.i] !== "string") out.missing.push(`${l}:${e.dataset.i}`); });
+      document.querySelectorAll("[data-ia]").forEach((e) => { if (typeof T[l][e.dataset.ia] !== "string") out.missing.push(`${l}:${e.dataset.ia}`); });
       const p = T[l].pauseText(123, 456);
       if (!T[l].deathThirst(123).includes("123") || !T[l].deathFlood(123).includes("123") || !p.includes("123") || !p.includes("456")) out.fns.push(l);
       if (T[l].rules().length !== T[LANGS[0]].rules().length) out.fns.push(l + " rules");

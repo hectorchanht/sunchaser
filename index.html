@@ -44,6 +44,11 @@
         white-space:nowrap; min-height:32px;
       }
       .pill .lab{ font-family:var(--serif); font-size:11px; color:var(--ink-dim); letter-spacing:.14em; }
+      /* icon law (conv-1771): default surfaces show glyph + number; the words live in aria-label and the 玩法 tab */
+      .dg{ width:1.35em; height:1.35em; flex:none; display:block; }
+      .gi{ display:inline-flex; align-items:center; color:var(--ink-dim); }
+      .jade > .gi, .gi.jade{ color:var(--jade-hi); } .sun > .gi, .gi.sun{ color:var(--gold); }
+      .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
       .pill .val{ font-weight:700; color:var(--paper); font-variant-numeric:tabular-nums; }
       .pill.jade .val{ color:var(--jade-hi); }
       .pill.sun .val{ color:var(--gold); }
@@ -64,11 +69,14 @@
       }
       .meter{ flex:1; }
       .meter .mlab{
-        display:flex; justify-content:space-between; align-items:baseline;
-        font-size:11px; letter-spacing:.14em; color:var(--ink-dim); margin-bottom:3px;
+        display:flex; justify-content:space-between; align-items:center;
+        font-size:12px; color:var(--ink-dim); margin-bottom:3px;
         text-shadow:0 1px 2px #000;
       }
-      .meter .mlab .mval{ font-family:var(--mono); color:var(--paper); font-size:12px; letter-spacing:0; }
+      .meter .mlab .mval{ font-family:var(--mono); color:var(--paper); font-size:12px; font-variant-numeric:tabular-nums; }
+      .meter .gi{ color:var(--paper); font-size:13px; filter:drop-shadow(0 1px 1px #000); }
+      .meter.close .mval, .meter.close .gi{ color:#7fc4e8; }
+      .meter.close .track{ border-color:var(--danger); animation:warnblink .5s steps(2) infinite; }
       .track{
         height:10px; background:rgba(10,8,6,.75); border:1px solid var(--bronze); border-radius:2px;
         overflow:hidden; box-shadow:inset 0 1px 3px #000;
@@ -79,10 +87,9 @@
       #sunFill{ background:repeating-linear-gradient(90deg,var(--gold) 0 8px,#c49b3e 8px 10px); }
       /* ---------- difficulty selector (start plaque) ---------- */
       .diffbar{ display:flex; align-items:center; justify-content:center; gap:8px; margin:0 0 10px; flex-wrap:wrap; }
-      .difflab{ font-size:11px; letter-spacing:.14em; color:var(--ink-dim); }
       .diffseg{ display:inline-flex; border:1px solid var(--bronze); border-radius:3px; overflow:hidden;
         box-shadow:inset 0 0 0 1px rgba(0,0,0,.55), 0 2px 0 rgba(0,0,0,.4); }
-      .diffopt{ min-height:44px; min-width:64px; padding:6px 12px; border:0; border-left:1px solid rgba(169,124,63,.55);
+      .diffopt{ display:inline-flex; align-items:center; justify-content:center; gap:1px; min-height:48px; min-width:72px; padding:6px 8px; border:0; border-left:1px solid rgba(169,124,63,.55);
         background:rgba(23,18,13,.82); color:var(--ink-dim); font-family:var(--serif); font-size:14px; letter-spacing:.1em;
         cursor:pointer; touch-action:manipulation; }
       .diffopt:first-child{ border-left:0; }
@@ -111,10 +118,11 @@
         display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
         box-shadow:0 3px 0 rgba(0,0,0,.5), inset 0 0 0 2px rgba(0,0,0,.4);
       }
-      .tbtn .big{ font-size:24px; font-weight:900; line-height:1; }
-      .tbtn .small{ font-size:10px; letter-spacing:.2em; color:var(--ink-dim); font-family:var(--mono); }
+      .tbtn .dg{ width:36px; height:36px; }
       .tbtn:active,.tbtn.pressed{ background:var(--bronze); transform:translateY(2px); }
-      .tbtn:active .small,.tbtn.pressed .small{ color:#241c16; }
+      .tbtn:active,.tbtn.pressed{ color:#171310; }
+      /* stamina refill: between DASH and JUMP, only while the player owns one */
+      #btnUseStam{ pointer-events:auto; cursor:pointer; min-width:64px; min-height:48px; justify-content:center; font-size:15px; border-color:var(--jade); }
       #btnDash{ border-color:var(--jade); }
       /* ---------- overlays ---------- */
       .overlay{
@@ -123,7 +131,7 @@
       }
       .overlay.hidden{ display:none; }
       .plaque{
-        max-width:520px; width:100%; max-height:100%; overflow:auto;
+        max-width:520px; width:100%; max-height:100%; overflow:auto; touch-action:pan-y; overscroll-behavior:contain;
         background:linear-gradient(180deg,#2b2119,#1d1712);
         border:2px solid var(--bronze); border-radius:4px;
         box-shadow:0 0 0 4px #100c09, 0 14px 40px rgba(0,0,0,.6), inset 0 0 60px rgba(0,0,0,.45);
@@ -134,16 +142,14 @@
       }
       .plaque::before{ top:5px; left:5px; border-right:none; border-bottom:none; }
       .plaque::after{ bottom:5px; right:5px; border-left:none; border-top:none; }
-      .kicker{ font-family:var(--mono); font-size:11px; letter-spacing:.34em; color:var(--bronze-hi); }
       h1.title{
         margin:6px 0 2px; font-size:clamp(38px,9vw,56px); font-weight:900; letter-spacing:.12em;
-        color:var(--paper); text-shadow:0 3px 0 #6d4c1e, 0 6px 18px rgba(0,0,0,.7);
+        color:var(--paper); text-shadow:0 3px 0 #6d4c1e, 0 6px 18px rgba(0,0,0,.7); text-wrap:balance;
       }
-      .subtitle{ font-family:var(--mono); font-size:12px; letter-spacing:.22em; color:var(--jade-hi); margin-bottom:10px; }
-      .oneline{ font-size:15px; line-height:1.65; color:var(--ink); margin:8px 0 14px; }
       .rules{
         display:grid; grid-template-columns:1fr 1fr; gap:6px; text-align:left; margin:0 auto 14px; max-width:420px;
       }
+      .rule .gi{ display:inline-flex; vertical-align:-.25em; margin-right:4px; color:var(--jade-hi); font-size:15px; }
       .rule{
         background:rgba(0,0,0,.32); border:1px solid rgba(169,124,63,.55); border-radius:3px;
         padding:7px 10px; font-size:13px; line-height:1.45;
@@ -154,28 +160,33 @@
         cursor:pointer; display:inline-block; border:none; width:100%; max-width:420px;
         background:linear-gradient(180deg,#d9a75a,#a97c3f); color:#1d1509;
         font-family:var(--serif); font-weight:900; font-size:21px; letter-spacing:.3em;
-        padding:14px 10px 14px calc(10px + .3em); border-radius:3px;
+        padding:12px 10px; border-radius:3px;
         box-shadow:0 4px 0 #5f421c, 0 8px 22px rgba(0,0,0,.55);
       }
+      .bigbtn .dg{ width:32px; height:32px; margin:0 auto; }
       .bigbtn:active{ transform:translateY(3px); box-shadow:0 1px 0 #5f421c; }
-      .ctrls{ margin-top:12px; font-size:12.5px; color:var(--ink-dim); line-height:1.7; font-family:var(--mono); letter-spacing:.03em; }
-      /* how-to lives behind a disclosure (design lint T7, conv-427): one tap opens it, the surface stays clean */
-      .howto summary{ cursor:pointer; display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:0 10px; list-style:none;
-        border:1px solid rgba(169,124,63,.55); border-radius:3px; color:var(--ink); letter-spacing:.14em; }
-      .howto summary::-webkit-details-marker{ display:none; }
-      .howto summary::before{ content:"▸"; color:var(--gold); transition:transform .2s ease; }
-      .howto[open] summary::before{ transform:rotate(90deg); }
-      .howto summary:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
-      .howto > div{ margin-top:6px; }
+      .btnrow{ display:flex; gap:10px; margin-top:14px; }
+      .btnrow .bigbtn{ flex:2; } .btnrow .bigbtn.dim{ flex:1; background:linear-gradient(180deg,#6b5a41,#4a3d2b); color:var(--paper); }
+      /* detail behind one tap: why the run ended */
+      .why summary{ cursor:pointer; display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; list-style:none; color:var(--ink-dim); font-size:18px; }
+      .why summary::-webkit-details-marker{ display:none; }
+      .why summary:focus-visible{ outline:2px solid var(--gold); outline-offset:-2px; }
+      .why[open]{ margin-bottom:10px; }
+      /* 玩法 tab: the words behind every glyph */
+      .howline{ display:flex; align-items:center; justify-content:center; gap:14px; font-size:26px; color:var(--jade-hi); margin:0 0 6px; }
+      .howtext{ font-size:14px; line-height:1.65; color:var(--ink); margin:0 0 16px; }
+      .legend{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px 16px; margin:0 auto 16px; max-width:420px; font-size:13px; }
+      .legend > span{ display:inline-flex; align-items:center; gap:6px; }
+      .legend .gi{ color:var(--gold); font-size:15px; }
+      .series{ font-size:12px; color:var(--ink-dim); margin:14px 0 0; }
       /* the run meters and DASH/JUMP carry nothing before the first run, and the start plaque sits over them (design lint T11) */
       #wrap:has(#ovStart:not(.hidden)) #meters, #wrap:has(#ovStart:not(.hidden)) #touch{ visibility:hidden; }
       .statgrid{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:10px 0 14px; }
       .statgrid .pill{ font-size:15px; padding:7px 14px; }
       .newrec{
-        display:none; font-weight:900; font-size:20px; letter-spacing:.24em; color:var(--gold);
-        text-shadow:0 2px 0 #6d4c1e; margin:2px 0 4px;
+        display:none; font-size:38px; color:var(--gold); justify-content:center; margin:6px 0 4px;
       }
-      .newrec.show{ display:block; animation:recpop .5s steps(3) 2; }
+      .newrec.show{ display:flex; animation:recpop .5s steps(3) 2; }
       @keyframes recpop{ 50%{ transform:scale(1.12) rotate(-2deg);} }
       .deathline{ font-size:14px; color:var(--ink-dim); line-height:1.6; margin:4px 0 0; }
       #flash{
@@ -189,22 +200,16 @@
       .overlay:not(.hidden) .plaque{ animation:plaqueIn .45s cubic-bezier(.2,1.4,.4,1) both; }
       @keyframes plaqueIn{ from{ transform:translateY(26px) scale(.94); opacity:0; } }
       /* title screen: nothing stands still — staggered rise-in */
-      #ovStart .kicker{ animation:fadeUp .6s .05s both; }
       #ovStart h1.title{ animation:titleIn .9s .12s cubic-bezier(.2,1.3,.3,1) both; }
-      #ovStart .subtitle{ animation:fadeUp .6s .3s both; }
-      #ovStart .oneline{ animation:fadeUp .6s .42s both; }
-      #ovStart .rules{ animation:fadeUp .6s .54s both; }
+      #ovStart .diffbar{ animation:fadeUp .6s .3s both; }
       #ovStart .bigbtn{ animation:fadeUp .6s .66s both; }
-      #ovStart .ctrls{ animation:fadeUp .6s .78s both; }
       @keyframes fadeUp{ from{ opacity:0; transform:translateY(14px); } }
       @keyframes titleIn{ from{ opacity:0; transform:scale(1.25); letter-spacing:.5em; text-shadow:0 0 42px rgba(232,194,104,.9); } }
       /* settlement ceremony: rows pop in one by one, the record glows last */
       #ovOver .statgrid .pill{ transition:transform .34s cubic-bezier(.2,1.7,.4,1), opacity .22s; }
       #ovOver .statgrid .pill.pre{ opacity:0; transform:translateY(16px) scale(.6); }
       .newrec.show{ animation:recpop .5s steps(3) 2, recGlow 1.1s ease-in-out .9s infinite alternate; }
-      @keyframes recGlow{ from{ text-shadow:0 2px 0 #6d4c1e, 0 0 10px rgba(232,194,104,.35); } to{ text-shadow:0 2px 0 #6d4c1e, 0 0 30px rgba(232,194,104,.95); } }
-      #skipHint{ transition:opacity .3s; }
-      #skipHint.gone{ opacity:0; }
+      @keyframes recGlow{ from{ filter:drop-shadow(0 2px 4px rgba(232,194,104,.25)); } to{ filter:drop-shadow(0 2px 14px rgba(232,194,104,.9)); } }
       @media (max-width:560px){
         .rules{ grid-template-columns:1fr; }
         .pill{ font-size:12px; padding:3px 8px 4px; }
@@ -213,17 +218,24 @@
       @media (prefers-reduced-motion: reduce){
         .pill.warn{ animation:none; }
         .newrec.show{ animation:none; }
-        .overlay:not(.hidden) .plaque, #ovStart .kicker, #ovStart h1.title, #ovStart .subtitle,
-        #ovStart .oneline, #ovStart .rules, #ovStart .bigbtn, #ovStart .ctrls{ animation:none; }
+        .overlay:not(.hidden) .plaque, #ovStart h1.title, #ovStart .diffbar, #ovStart .bigbtn{ animation:none; }
+        .meter.close .track{ animation:none; }
         #ovOver .statgrid .pill{ transition:none; }
       }
       /* ---------- Dawn game chrome (shared DawnGameChrome v1 — Dawn-Design §7): header = HUD, footer = tabs ---------- */
       #wrap{ --dgc-bg:rgba(23,18,13,.92); --dgc-ink:var(--ink); --dgc-dim:var(--ink-dim); --dgc-line:var(--bronze); --dgc-on:var(--gold); --dgc-font:var(--serif); }
-      .dgc-header #hud{ padding:6px calc(62px + env(safe-area-inset-right)) 6px 10px; }
+      /* one slim bar (design lint T35): glyph + number, no boxes; best / sound join when there is room and always live in the tabs */
+      .dgc-header #hud{ flex-wrap:nowrap; align-items:center; gap:10px; height:48px; padding:0 calc(60px + env(safe-area-inset-right)) 0 10px; overflow:hidden; }
+      #hud .pill{ background:none; border:0; box-shadow:none; padding:0; min-height:0; gap:4px; font-size:12px; letter-spacing:0; }
+      #hud .hbtn{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:44px; min-height:44px; padding:0; border:0; background:none; font-size:18px; }
+      #hud .hbtn:active{ background:var(--bronze); }
+      #hud .hbtn:focus-visible{ outline:2px solid var(--gold); outline-offset:-3px; }
+      @media (max-width:379px){ #hud{ gap:8px; } #hud #btnSound, #hud .unit{ display:none; } }
+      @media (max-width:479px){ #hud .pill.sun{ display:none; } }
       #wrap.has-chrome #meters{ top:calc(var(--dgc-top, 52px) + 8px); }
       #wrap.has-chrome #touch{ bottom:var(--dgc-bottom, 0px); padding-bottom:12px; }
       #wrap.has-chrome .overlay{ padding:calc(var(--dgc-top, 0px) + 10px) 18px calc(var(--dgc-bottom, 0px) + 10px); }
-      .dgc-tab{ font-size:15px; letter-spacing:.2em; padding-left:calc(4px + .2em); }
+      .dgc-tab{ font-size:15px; } .dgc-tab .dg{ width:24px; height:24px; margin:0 auto; }
       .dgc-tab:active{ background:rgba(169,124,63,.22); }
       #chromeMissing{ position:absolute; left:0; right:0; bottom:0; z-index:11; min-height:52px; border:0; border-top:1px solid var(--danger);
         background:rgba(23,18,13,.94); color:var(--danger); font-family:var(--serif); font-size:14px; letter-spacing:.06em; cursor:pointer; }
@@ -233,24 +245,20 @@
       #wrap.panel-open .overlay:not(#ovPanel){ visibility:hidden; } /* one plaque at a time; the one underneath returns with 逐日 */
       .setrow{ display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:320px; margin:0 auto 10px;
         padding:8px 12px; background:rgba(0,0,0,.32); border:1px solid rgba(169,124,63,.55); border-radius:3px; font-size:14px; letter-spacing:.1em; }
-      .setrow .hbtn{ min-height:44px; min-width:88px; }
+      .setrow .hbtn{ min-height:44px; min-width:88px; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+      .setrow > .gi{ gap:8px; color:var(--ink); }
       /* ---------- starter pack (compact card, start screen only) ---------- */
       .starter-card{
-        max-width:420px; margin:0 auto 10px; text-align:left;
-        background:rgba(0,0,0,.38); border:1px solid var(--gold); border-radius:3px;
-        padding:9px 11px 10px;
+        max-width:420px; margin:0 auto 10px; display:flex; align-items:center; gap:7px;
+        background:rgba(0,0,0,.38); border:1px solid var(--gold); border-radius:3px; padding:6px 6px 6px 8px;
       }
-      .starter-card .sp-head{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
-      .starter-card .sp-title{ font-weight:900; font-size:15px; letter-spacing:.08em; color:var(--paper); }
-      .starter-card .sp-price{ font-family:var(--mono); font-weight:700; font-size:14px; color:var(--gold); white-space:nowrap; }
-      .starter-card .sp-items{ font-size:13px; line-height:1.55; margin:5px 0 3px; color:var(--ink); }
-      .starter-card .sp-items b{ font-family:var(--mono); color:var(--jade-hi); }
-      .starter-card .sp-anchor,.starter-card .sp-note{ font-size:11.5px; line-height:1.5; color:var(--ink-dim); }
+      .starter-card > .gi{ font-size:20px; color:var(--gold); }
+      .sp-items{ flex:1; display:flex; flex-wrap:wrap; gap:4px 7px; font-family:var(--mono); font-size:12px; color:var(--paper); }
+      .sp-items > span{ display:inline-flex; align-items:center; gap:3px; }
       .starter-card .sp-buy{
-        cursor:pointer; margin-top:7px; width:100%; border:none; border-radius:3px;
+        cursor:pointer; flex:none; min-width:58px; min-height:44px; border:none; border-radius:3px;
         background:linear-gradient(180deg,#d9a75a,#a97c3f); color:#1d1509;
-        font-family:var(--serif); font-weight:900; font-size:15px; letter-spacing:.14em; padding:8px 6px;
-        box-shadow:0 3px 0 #5f421c;
+        font-family:var(--mono); font-weight:700; font-size:14px; padding:6px; box-shadow:0 3px 0 #5f421c;
       }
       .starter-card .sp-buy:active{ transform:translateY(2px); box-shadow:0 1px 0 #5f421c; }
       .invbar{
@@ -259,23 +267,18 @@
       }
       .invbar .pill{ font-size:12.5px; }
       .invbar .mini{
-        cursor:pointer; border:1px solid var(--jade); background:rgba(23,18,13,.82); color:var(--jade-hi);
-        font-family:var(--serif); font-size:12px; border-radius:3px; min-height:32px; padding:4px 10px;
+        cursor:pointer; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--jade); background:rgba(23,18,13,.82); color:var(--ink-dim);
+        font-size:17px; border-radius:3px; min-width:44px; min-height:44px; padding:4px;
       }
-      .invbar .mini[disabled]{ opacity:.45; cursor:default; }
-      #btnUseStam{ cursor:pointer; }
-      #btnUseStam[hidden]{ display:none; }
-      #skinPill[hidden], #btnEquipSkin[hidden]{ display:none !important; }
+      .invbar .mini[aria-pressed=true]{ background:var(--gold); border-color:var(--gold); color:#171310; }
+      #btnUseStam[hidden], #btnEquipSkin[hidden]{ display:none !important; }
       /* short viewports: compact the plaque so every overlay fits one screen */
       @media (max-height:640px){
         .plaque{ padding:12px 16px 10px; }
-        h1.title{ font-size:32px; margin:2px 0 0; }
-        .subtitle{ margin-bottom:4px; }
-        .oneline{ margin:4px 0 8px; font-size:13.5px; line-height:1.5; }
-        .rules{ gap:4px; margin-bottom:8px; }
+        h1.title{ font-size:32px; margin:2px 0 8px; }
+            .rules{ gap:4px; margin-bottom:8px; }
         .rule{ padding:5px 8px; font-size:12px; }
         .bigbtn{ padding:10px; font-size:18px; }
-        .ctrls{ margin-top:7px; line-height:1.5; }
         .statgrid{ margin:6px 0 8px; }
       }
     </style>
@@ -301,120 +304,124 @@
       <div id="flash"></div>
 
       <div id="hud">
-        <span class="pill"><span class="lab" data-i="dist">距離</span><span class="val" id="hDist">0 m</span></span>
-        <span class="pill"><span class="lab" data-i="speed">速度</span><span class="val" id="hSpeed">0 km/h</span></span>
-        <span class="pill jade"><span class="lab" data-i="shard">玉片</span><span class="val" id="hShard">0</span></span>
-        <span class="pill sun"><span class="lab" data-i="best">最佳</span><span class="val" id="hBest">0 m</span></span>
-        <button class="pill jade" id="btnUseStam" type="button" hidden><span class="lab" data-i="stamItem">體力回復</span><span class="val" id="hStamCount">×0</span><span data-i="useItem">使用</span></button>
+        <span class="pill"><span class="gi" data-g="distance" data-ia="dist"></span><span class="val" id="hDist">0 m</span></span>
+        <span class="pill"><span class="gi" data-g="boot" data-ia="speed"></span><span class="val" id="hSpeed">0</span><span class="unit">km/h</span></span>
+        <span class="pill jade"><span class="gi" data-g="jade" data-ia="shard"></span><span class="val" id="hShard">0</span></span>
+        <span class="pill sun"><span class="gi" data-g="trophy" data-ia="best"></span><span class="val" id="hBest">0 m</span></span>
         <span class="spacer"></span>
-        <button class="hbtn" id="btnPause" type="button" data-i="pause">暫停</button>
-        <button class="hbtn sndBtn" id="btnSound" type="button">♪ ON</button>
+        <button class="hbtn" id="btnPause" type="button" data-g="pause" data-ia="pause"></button>
+        <button class="hbtn sndBtn" id="btnSound" type="button"></button>
       </div>
 
       <div id="meters">
         <div class="meter">
-          <div class="mlab"><span data-i="stam">體力 STAMINA</span><span class="mval" id="stamVal">100</span></div>
+          <div class="mlab"><span class="gi" data-g="stamina" data-ia="stam"></span><span class="mval" id="stamVal">100</span></div>
           <div class="track"><div class="fill" id="stamFill"></div></div>
         </div>
         <div class="meter">
-          <div class="mlab"><span data-i="sundist">追日 SUN</span><span class="mval" id="sunVal">3000 m</span></div>
+          <div class="mlab"><span class="gi" data-g="sun" data-ia="sundist"></span><span class="mval" id="sunVal">3000 m</span></div>
           <div class="track"><div class="fill" id="sunFill"></div></div>
         </div>
-        <div class="meter" style="flex:.7">
-          <div class="mlab"><span data-i="flood">洪水 FLOOD</span><span class="mval" id="floodVal">0 m</span></div>
+        <div class="meter" id="floodMeter" style="flex:.7">
+          <div class="mlab"><span class="gi" data-g="flood" data-ia="flood"></span><span class="mval" id="floodVal">0 m</span></div>
           <div class="track"><div class="fill" id="floodFill" style="background:repeating-linear-gradient(90deg,#4d7fa8 0 8px,#3a6487 8px 10px)"></div></div>
         </div>
       </div>
 
       <div id="touch">
-        <div class="tbtn" id="btnDash" role="button" aria-label="Dash"><span class="big">疾</span><span class="small" data-i="dashb">DASH</span></div>
-        <div class="tbtn" id="btnJump" role="button" aria-label="Jump"><span class="big">跳</span><span class="small" data-i="jumpb">JUMP</span></div>
+        <div class="tbtn" id="btnDash" role="button" data-g="dash" data-ia="dashb"></div>
+        <button class="pill jade" id="btnUseStam" type="button" data-ia="stamItem" hidden><span class="gi" data-g="stamina-up"></span><span class="val" id="hStamCount">×0</span></button>
+        <div class="tbtn" id="btnJump" role="button" data-g="act-jump" data-ia="jumpb"></div>
       </div>
 
       <!-- START -->
       <div class="overlay" id="ovStart">
         <div class="plaque">
-          <div class="kicker">JADEFALL · 玉降</div>
           <h1 class="title">逐日</h1>
-          <div class="subtitle">SUN CHASER · KUAFU CHASES THE SUN</div>
-          <p class="oneline" data-i="tagline">夸父逐日，至死不休。跑到追上太陽——或者俾身後嘅洪水同乾渴追上你。</p>
-          <div class="rules" id="rulesBox"></div>
-          <div class="starter-card" id="starterCard">
-            <div class="sp-head"><span class="sp-title" data-i="starterTitle">新手禮包</span><span class="sp-price">US$0.99</span></div>
-            <div class="sp-items"><span data-i="itemShard">碎片</span> <b>×150</b> · <span data-i="stamItem">體力回復</span> <b>×3</b> · <span data-i="itemSkin">外觀「逐日者」</span> <b>×1</b></div>
-            <div class="sp-anchor" data-i="starterValue">價值錨：碎片 150 ≈ 首日份量 · 體力回復屬便利 · 外觀零數值</div>
-            <div class="sp-note" data-i="starterNote">價格錨展示位 — 未接真付款，不會真扣數 · 固定內容、零隨機 · 一次性，買完即消失</div>
-            <button class="sp-buy" id="btnBuyStarter" type="button" data-pack-buy data-i="starterBuy">買入禮包</button>
-          </div>
-          <div class="invbar" id="invBar">
-            <span class="pill jade"><span class="lab" data-i="walletShard">碎片結餘</span><span class="val" id="invShardBal">0</span></span>
-            <span class="pill"><span class="lab" data-i="stamItem">體力回復</span><span class="val" id="invStamCount">×0</span></span>
-            <span class="pill" id="skinPill" hidden><span class="lab" data-i="itemSkin">外觀「逐日者」</span><span class="val" data-i="skinZero">純外觀 · 零數值</span></span>
-            <button class="mini" id="btnEquipSkin" type="button" hidden data-i="skinEquip">換上</button>
-          </div>
           <div class="diffbar" id="diffBar">
-            <span class="difflab" id="diffLab" data-i="diffLab">難度</span>
-            <div class="diffseg" role="radiogroup" aria-labelledby="diffLab">
-              <button class="diffopt" type="button" role="radio" data-diff="normal" aria-checked="true" data-i="diffNormal">平路</button>
-              <button class="diffopt" type="button" role="radio" data-diff="hard" aria-checked="false" data-i="diffHard">烈日</button>
-              <button class="diffopt" type="button" role="radio" data-diff="inferno" aria-checked="false" data-i="diffInferno">十日並出</button>
+            <div class="diffseg" role="radiogroup" data-ia="diffLab">
+              <button class="diffopt" type="button" role="radio" data-diff="normal" aria-checked="true" data-g="sun" data-gn="1" data-ia="diffNormal"></button>
+              <button class="diffopt" type="button" role="radio" data-diff="hard" aria-checked="false" data-g="sun" data-gn="2" data-ia="diffHard"></button>
+              <button class="diffopt" type="button" role="radio" data-diff="inferno" aria-checked="false" data-g="sun" data-gn="3" data-ia="diffInferno"></button>
             </div>
           </div>
-          <button class="bigbtn" id="btnStart" type="button" data-i="start">起跑</button>
-          <details class="ctrls howto" id="howTo"><summary data-i="howto">操作</summary><div data-i="ctrls">撳畫面 / 空格 = 跳（可二段跳）· 向右掃 / Shift = 疾走<br/>撞石唔死，但會失體力兼俾洪水追近。</div></details>
-          <div class="ctrls"><span data-i="langlab">語言</span> · <button class="hbtn langBtn" type="button">EN</button></div>
+          <div class="starter-card" id="starterCard">
+            <span class="gi" data-g="gift" data-ia="starterTitle"></span>
+            <span class="sp-items"><span><span class="gi jade" data-g="jade" data-ia="itemShard"></span>×150</span><span><span class="gi" data-g="stamina-up" data-ia="stamItem"></span>×3</span><span><span class="gi" data-g="skin" data-ia="itemSkin"></span>×1</span></span>
+            <button class="sp-buy" id="btnBuyStarter" type="button" data-pack-buy data-ia="starterBuy" data-ia-more=" US$0.99">$0.99</button>
+          </div>
+          <div class="invbar" id="invBar">
+            <span class="pill jade"><span class="gi" data-g="jade" data-ia="walletShard"></span><span class="val" id="invShardBal">0</span></span>
+            <span class="pill"><span class="gi" data-g="stamina-up" data-ia="stamItem"></span><span class="val" id="invStamCount">×0</span></span>
+            <button class="mini" id="btnEquipSkin" type="button" data-g="skin" data-ia="skinEquip" hidden></button>
+          </div>
+          <button class="bigbtn" id="btnStart" type="button" data-g="play" data-ia="start"></button>
         </div>
       </div>
 
       <!-- GAME OVER -->
       <div class="overlay hidden" id="ovOver">
         <div class="plaque">
-          <div class="kicker" id="overKicker">力竭 · FALLEN</div>
-          <h1 class="title" style="font-size:clamp(30px,7vw,44px)" id="overTitle">倒在逐日路上</h1>
-          <div class="newrec" id="newRec" data-i="newrec">新記録！ NEW RECORD</div>
-          <p class="deathline" id="deathLine"></p>
+          <h1 class="title" style="font-size:clamp(26px,7vw,44px)" id="overTitle">倒在逐日路上</h1>
+          <div class="newrec" id="newRec" data-g="trophy" data-ia="newrec"></div>
           <div class="statgrid">
-            <span class="pill"><span class="lab" data-i="dist">距離</span><span class="val" id="oDist">0 m</span></span>
-            <span class="pill jade"><span class="lab" data-i="shard">玉片</span><span class="val" id="oShard">0</span></span>
-            <span class="pill sun"><span class="lab" data-i="suns">追上太陽</span><span class="val" id="oSuns">0</span></span>
-            <span class="pill sun"><span class="lab" data-i="best">最佳</span><span class="val" id="oBest">0 m</span></span>
+            <span class="pill"><span class="gi" data-g="distance" data-ia="dist"></span><span class="val" id="oDist">0 m</span></span>
+            <span class="pill jade"><span class="gi" data-g="jade" data-ia="shard"></span><span class="val" id="oShard">0</span></span>
+            <span class="pill sun"><span class="gi" data-g="sun" data-ia="suns"></span><span class="val" id="oSuns">0</span></span>
+            <span class="pill sun"><span class="gi" data-g="trophy" data-ia="best"></span><span class="val" id="oBest">0 m</span></span>
           </div>
-          <button class="bigbtn" id="btnAgain" type="button" data-i="again">再逐一次</button>
-          <div class="ctrls gone" id="skipHint" data-i="skip">撳任意處跳過結算</div>
-          <div class="ctrls" data-i="againhint">撳 Enter 即刻再跑</div>
-          <div class="ctrls"><span data-i="langlab">語言</span> · <button class="hbtn langBtn" type="button">EN</button></div>
+          <details class="why" id="overWhy"><summary data-g="info" data-ia="why"></summary><div class="deathline" id="overKicker"></div><p class="deathline" id="deathLine"></p></details>
+          <button class="bigbtn" id="btnAgain" type="button" data-g="retry" data-ia="again"></button>
         </div>
       </div>
 
       <!-- PAUSE -->
       <div class="overlay hidden" id="ovPause">
         <div class="plaque">
-          <div class="kicker" data-i="pausekick">一時 · PAUSED</div>
           <h1 class="title" style="font-size:34px" data-i="paused">喘一口氣</h1>
-          <p class="deathline" id="pauseLine"></p>
-          <div style="height:12px"></div>
-          <button class="bigbtn" id="btnResume" type="button" data-i="resume">繼續跑</button>
-          <div style="height:8px"></div>
-          <button class="bigbtn" id="btnQuit" type="button" style="background:linear-gradient(180deg,#6b5a41,#4a3d2b);color:var(--paper)" data-i="quit">返起點</button>
-          <div class="ctrls"><span data-i="langlab">語言</span> · <button class="hbtn langBtn" type="button">EN</button></div>
+          <div class="statgrid" id="pauseLine" role="group"></div>
+          <div class="btnrow">
+            <button class="bigbtn dim" id="btnQuit" type="button" data-g="home" data-ia="quit"></button>
+            <button class="bigbtn" id="btnResume" type="button" data-g="play" data-ia="resume"></button>
+          </div>
         </div>
       </div>
-      <!-- TAB PANELS (footer tabs 紀錄 / 設定; 逐日 = the stage itself) -->
+      <!-- TAB PANELS (footer tabs 紀錄 / 玩法 / 設定; 逐日 = the stage itself): the detail view, words allowed -->
       <div class="overlay hidden" id="ovPanel">
         <div class="plaque">
           <section class="panel" id="pRecords" hidden>
             <h2 class="ptitle" data-i="recTitle">逐日紀錄</h2>
             <div class="statgrid">
-              <span class="pill sun"><span class="lab" data-i="best">最佳</span><span class="val" id="rBest">0 m</span></span>
-              <span class="pill jade"><span class="lab" data-i="bestShards">單局最多玉片</span><span class="val" id="rShards">0</span></span>
-              <span class="pill jade"><span class="lab" data-i="walletShard">碎片結餘</span><span class="val" id="rBal">0</span></span>
-              <span class="pill"><span class="lab" data-i="diffLab">難度</span><span class="val" id="rDiff">平路</span></span>
+              <span class="pill sun"><span class="gi" data-g="trophy"></span><span class="lab" data-i="best">最佳</span><span class="val" id="rBest">0 m</span></span>
+              <span class="pill jade"><span class="gi" data-g="trophy"></span><span class="lab" data-i="bestShards">單局最多玉片</span><span class="val" id="rShards">0</span></span>
+              <span class="pill jade"><span class="gi" data-g="jade"></span><span class="lab" data-i="walletShard">碎片結餘</span><span class="val" id="rBal">0</span></span>
+              <span class="pill"><span class="gi" data-g="sun"></span><span class="lab" data-i="diffLab">難度</span><span class="val" id="rDiff">平路</span></span>
             </div>
+          </section>
+          <section class="panel" id="pInfo" hidden>
+            <h2 class="ptitle" data-i="howto">玩法</h2>
+            <p class="howtext" data-i="tagline"></p>
+            <div class="howline"><span class="gi jade" data-g="act-jump"></span><span class="gi jade" data-g="dash"></span></div>
+            <p class="howtext" data-i="ctrls"></p>
+            <div class="rules" id="rulesBox"></div>
+            <div class="legend">
+              <span><span class="gi" data-g="distance"></span><span data-i="dist"></span></span>
+              <span><span class="gi" data-g="trophy"></span><span data-i="best"></span></span>
+              <span><span class="gi" data-g="sun" data-gn="1"></span><span data-i="diffNormal"></span></span>
+              <span><span class="gi" data-g="sun" data-gn="2"></span><span data-i="diffHard"></span></span>
+              <span><span class="gi" data-g="sun" data-gn="3"></span><span data-i="diffInferno"></span></span>
+              <span><span class="gi" data-g="gift"></span><span data-i="starterTitle"></span></span>
+              <span><span class="gi" data-g="jade"></span><span data-i="itemShard"></span></span>
+              <span><span class="gi" data-g="stamina-up"></span><span data-i="stamItem"></span></span>
+              <span><span class="gi" data-g="skin"></span><span data-i="itemSkin"></span></span>
+            </div>
+            <p class="howtext" id="starterInfo"><span data-i="starterValue"></span><br/>US$0.99 · <span data-i="starterNote"></span></p>
+            <p class="series">JadeFall · 玉降 — Sun Chaser</p>
           </section>
           <section class="panel" id="pSettings" hidden>
             <h2 class="ptitle" data-i="setTitle">設定</h2>
-            <div class="setrow"><span data-i="langlab">語言</span><button class="hbtn langBtn" type="button">EN</button></div>
-            <div class="setrow"><span data-i="soundLab">聲音</span><button class="hbtn sndBtn" id="btnSound2" type="button">♪ ON</button></div>
+            <div class="setrow"><span class="gi"><span data-g="language"></span><span data-i="langlab">語言</span></span><button class="hbtn langBtn" type="button">EN</button></div>
+            <div class="setrow"><span data-i="soundLab">聲音</span><button class="hbtn sndBtn" id="btnSound2" type="button"></button></div>
           </section>
         </div>
       </div>
@@ -422,6 +429,8 @@
 
 <!-- Dawn Focus Lock: the one shared copy, loaded by URL only (no vendored copy). -->
 <script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
+<!-- Dawn Glyph Lib: the one shared icon identity, loaded by URL only (sprite mounted once, no private symbols). -->
+<script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js"></script>
 <!-- Dawn Game Chrome: the one shared header + footer tabs (Dawn-Design §7), loaded by URL only. -->
 <script src="https://dawnstudio.app/lib/dawn-game-chrome/v1/dawn-game-chrome.js"></script>
 <script>
@@ -481,10 +490,34 @@ applyDifficulty(DIFF);
 window.SUNCHASER = { CFG: CFG, CFG_BASE: CFG_BASE, DIFFS: DIFFS, difficulty: function(){ return DIFF; } };
 
 /* ---------- i18n: 繁中 / EN / 日本語 / 한국어 ----------
-   UI text only. The impact layer (Japanese onomatopoeia pops:
-   ドン / バキッ / キラッ / ヒュッ / ザッ / ザバーン …) is the shared
-   hit language of every Dawn game and is NEVER translated.
-   Numbers, pills and icons are language-independent. */
+   UI text only. Icon law (Hector, conv-1771): start / run / pause / settlement
+   show glyph + number; these words are the aria-labels there and are printed in
+   the 玩法 / 紀錄 / 設定 tabs. Impact pops are glyph + number too (they replaced the
+   onomatopoeia), so the whole run is language-independent. */
+var GLYPHS = ["distance","boot","jade","trophy","pause","sound-on","sound-off","stamina","stamina-up","sun","flood","dash","act-jump",
+  "gift","skin","play","info","retry","home","language","settings","hp-ko"];
+var RULE_GLYPHS = ["stamina","jade","dash","hp-ko","sun","boot","flood"];   // same order as T[lang].rules()
+var TAB_GLYPHS = { run:"sun", records:"trophy", info:"info", settings:"settings" };
+if(window.DawnGlyph) DawnGlyph.mountSprite(GLYPHS);
+else console.error("Sun Chaser: shared Dawn Glyph Lib did not load — labels fall back to words");
+/* glyph markup; when the shared lib is missing the word itself shows, never a blank button */
+function glyph(id, label, n){
+  if(!window.DawnGlyph) return label || "";
+  var g = DawnGlyph.use(id), out = ""; for(var i = 0; i < (n||1); i++) out += g; return out;
+}
+function setLabel(el, label){ el.setAttribute("aria-label", label); el.title = label; }
+function labelIcons(){
+  var d = T[LANG];
+  document.querySelectorAll("[data-ia]").forEach(function(el){
+    setLabel(el, d[el.getAttribute("data-ia")] + (el.getAttribute("data-ia-more")||""));
+    if(el.classList.contains("gi") || el.classList.contains("newrec")) el.setAttribute("role","img");
+  });
+  document.querySelectorAll("[data-g]").forEach(function(el){
+    el.innerHTML = glyph(el.getAttribute("data-g"), d[el.getAttribute("data-ia")], +el.getAttribute("data-gn"));
+  });
+  renderSound();
+}
+window.labelIcons = labelIcons;
 var LANG_KEY = "zhuri_lang";
 var LANGS = ["zh","en","ja","ko"];
 var LANG_NEXT_LABEL = { zh:"EN", en:"日本語", ja:"한국어", ko:"繁中" };
@@ -492,16 +525,16 @@ var LANG_HTML = { zh:"zh-Hant", en:"en", ja:"ja", ko:"ko" };
 var LANG = "zh";
 try{ var savedLang = localStorage.getItem(LANG_KEY); if(savedLang && LANGS.indexOf(savedLang) >= 0) LANG = savedLang; }catch(e){}
 var T = {
-  zh: { tabRun:"逐日", tabRec:"紀錄", tabSet:"設定", recTitle:"逐日紀錄", setTitle:"設定", bestShards:"單局最多玉片", soundLab:"聲音", chromeMissing:"導覽列載入失敗 — 撳此重新載入", diffLab:"難度", diffNormal:"平路", diffHard:"烈日", diffInferno:"十日並出", lockOn:"已鎖定畫面 — 撳一下解鎖", lockOff:"未鎖定 — 撳一下鎖定畫面", dist:"距離", speed:"速度", shard:"玉片", best:"最佳", pause:"暫停", resume:"繼續跑",
+  zh: { tabRun:"逐日", why:"完結原因", tabRec:"紀錄", tabSet:"設定", recTitle:"逐日紀錄", setTitle:"設定", bestShards:"單局最多玉片", soundLab:"聲音", chromeMissing:"導覽列載入失敗 — 撳此重新載入", diffLab:"難度", diffNormal:"平路", diffHard:"烈日", diffInferno:"十日並出", lockOn:"已鎖定畫面 — 撳一下解鎖", lockOff:"未鎖定 — 撳一下鎖定畫面", dist:"距離", speed:"速度", shard:"玉片", best:"最佳", pause:"暫停", resume:"繼續跑",
         stam:"體力 STAMINA", sundist:"追日 SUN", flood:"洪水 FLOOD", suns:"追上太陽",
         tagline:"夸父逐日，至死不休。跑到追上太陽——或者俾身後嘅洪水同乾渴追上你。",
         start:"起跑", again:"再逐一次", paused:"喘一口氣", quit:"返起點",
-        howto:"操作", ctrls:"撳畫面 / 空格 = 跳（可二段跳）· 向右掃 / Shift = 疾走<br/>撞石唔死，但會失體力兼俾洪水追近。",
-        againhint:"撳 Enter 即刻再跑", langlab:"語言",
-        newrec:"新記録！ NEW RECORD", dashb:"DASH", jumpb:"JUMP", pausekick:"一時 · PAUSED",
-        floodClose:"迫近！", skip:"撳任意處跳過結算",
+        howto:"玩法", ctrls:"撳畫面 / 空格 = 跳（可二段跳）· 向右掃 / Shift = 疾走<br/>撞石唔死，但會失體力兼俾洪水追近。",
+        langlab:"語言",
+        newrec:"新記録！ NEW RECORD", dashb:"DASH", jumpb:"JUMP", 
+        
         starterTitle:"新手禮包", starterBuy:"買入禮包", itemShard:"碎片", stamItem:"體力回復", itemSkin:"外觀「逐日者」",
-        walletShard:"碎片結餘", useItem:"使用", skinZero:"純外觀 · 零數值", skinEquip:"換上", skinEquipped:"已裝備",
+        walletShard:"碎片結餘", skinEquip:"換上", skinEquipped:"已裝備",
         starterValue:"價值錨：碎片 150 ≈ 首日份量 · 體力回復屬便利 · 外觀零數值",
         starterNote:"價格錨展示位 — 未接真付款，不會真扣數 · 固定內容、零隨機 · 一次性，買完即消失",
         overThirstK:"力竭 · FALLEN", overThirstT:"倒在逐日路上",
@@ -518,16 +551,16 @@ var T = {
           ["速度", Math.round(CFG.baseSpeed/CFG.pxPerM*3.6)+"→"+Math.round(CFG.maxSpeed/CFG.pxPerM*3.6)+" km/h", " 起步 → 極速"],
           ["洪水", "身後追尾", " 慢落嚟就會俾佢咬住"]
         ]; } },
-  en: { tabRun:"Run", tabRec:"Records", tabSet:"Settings", recTitle:"Records", setTitle:"Settings", bestShards:"MOST JADE / RUN", soundLab:"Sound", chromeMissing:"Navigation failed to load — tap to reload", diffLab:"Difficulty", diffNormal:"Trail", diffHard:"Blaze", diffInferno:"Ten Suns", lockOn:"Screen locked — tap to unlock", lockOff:"Unlocked — tap to lock the screen", dist:"DIST", speed:"SPEED", shard:"JADE", best:"BEST", pause:"PAUSE", resume:"RESUME",
+  en: { tabRun:"Run", why:"Why the run ended", tabRec:"Records", tabSet:"Settings", recTitle:"Records", setTitle:"Settings", bestShards:"MOST JADE / RUN", soundLab:"Sound", chromeMissing:"Navigation failed to load — tap to reload", diffLab:"Difficulty", diffNormal:"Trail", diffHard:"Blaze", diffInferno:"Ten Suns", lockOn:"Screen locked — tap to unlock", lockOff:"Unlocked — tap to lock the screen", dist:"DIST", speed:"SPEED", shard:"JADE", best:"BEST", pause:"PAUSE", resume:"RESUME",
         stam:"STAMINA", sundist:"SUN CHASE", flood:"FLOOD", suns:"SUNS CAUGHT",
         tagline:"Kuafu chases the sun and will not stop. Catch it — before thirst and the flood behind you catch you first.",
         start:"RUN", again:"CHASE AGAIN", paused:"Catch your breath", quit:"Back to start",
-        howto:"Controls", ctrls:"Tap / Space = jump (double-jump ok) · Swipe right / Shift = dash<br/>Crashing won't kill you — it drains stamina and lets the flood close in.",
-        againhint:"Press Enter to run again", langlab:"Language",
-        newrec:"NEW RECORD!", dashb:"DASH", jumpb:"JUMP", pausekick:"PAUSED",
-        floodClose:"CLOSE!", skip:"Tap anywhere to skip",
+        howto:"How to play", ctrls:"Tap / Space = jump (double-jump ok) · Swipe right / Shift = dash<br/>Crashing won't kill you — it drains stamina and lets the flood close in.",
+        langlab:"Language",
+        newrec:"NEW RECORD!", dashb:"DASH", jumpb:"JUMP", 
+        
         starterTitle:"Starter Pack", starterBuy:"Buy pack", itemShard:"Shards", stamItem:"Stamina Refill", itemSkin:"Skin “Sun Chaser”",
-        walletShard:"Shard balance", useItem:"Use", skinZero:"Cosmetic only · zero stats", skinEquip:"Equip", skinEquipped:"Equipped",
+        walletShard:"Shard balance", skinEquip:"Equip", skinEquipped:"Equipped",
         starterValue:"Value anchor: 150 shards ≈ a first-day haul · refills are convenience · skin has zero stats",
         starterNote:"Price-anchor display — no real payment wired, no charge · Fixed contents, no randomness · One-time, gone once bought",
         overThirstK:"FALLEN", overThirstT:"Fallen on the road",
@@ -544,16 +577,16 @@ var T = {
           ["Speed", Math.round(CFG.baseSpeed/CFG.pxPerM*3.6)+"→"+Math.round(CFG.maxSpeed/CFG.pxPerM*3.6)+" km/h", " start → top"],
           ["The flood", "at your heels", " slow down and it bites"]
         ]; } },
-  ja: { tabRun:"走る", tabRec:"記録", tabSet:"設定", recTitle:"記録", setTitle:"設定", bestShards:"1回の最多玉片", soundLab:"サウンド", chromeMissing:"ナビの読み込みに失敗 — タップで再読み込み", diffLab:"難易度", diffNormal:"平路", diffHard:"烈日", diffInferno:"十日並出", lockOn:"画面ロック中 — タップで解除", lockOff:"ロック解除中 — タップで画面をロック", dist:"距離", speed:"速度", shard:"玉片", best:"ベスト", pause:"一時停止", resume:"再開する",
+  ja: { tabRun:"走る", why:"終わった理由", tabRec:"記録", tabSet:"設定", recTitle:"記録", setTitle:"設定", bestShards:"1回の最多玉片", soundLab:"サウンド", chromeMissing:"ナビの読み込みに失敗 — タップで再読み込み", diffLab:"難易度", diffNormal:"平路", diffHard:"烈日", diffInferno:"十日並出", lockOn:"画面ロック中 — タップで解除", lockOff:"ロック解除中 — タップで画面をロック", dist:"距離", speed:"速度", shard:"玉片", best:"ベスト", pause:"一時停止", resume:"再開する",
         stam:"体力 STAMINA", sundist:"追日 SUN", flood:"洪水 FLOOD", suns:"太陽を捕獲",
         tagline:"夸父は太陽を追い、死ぬまで止まらない。太陽を捕まえろ——渇きと背後の洪水に捕まる前に。",
         start:"スタート", again:"もう一度追う", paused:"一息つく", quit:"スタートへ戻る",
-        howto:"操作方法", ctrls:"画面タップ / スペース = ジャンプ（2段ジャンプ可）· 右スワイプ / Shift = ダッシュ<br/>岩にぶつかっても死なないが、体力が減って洪水が迫る。",
-        againhint:"Enterでもう一度走る", langlab:"言語",
-        newrec:"新記録！", dashb:"ダッシュ", jumpb:"ジャンプ", pausekick:"一時停止 · PAUSED",
-        floodClose:"接近！", skip:"タップでスキップ",
+        howto:"遊び方", ctrls:"画面タップ / スペース = ジャンプ（2段ジャンプ可）· 右スワイプ / Shift = ダッシュ<br/>岩にぶつかっても死なないが、体力が減って洪水が迫る。",
+        langlab:"言語",
+        newrec:"新記録！", dashb:"ダッシュ", jumpb:"ジャンプ", 
+        
         starterTitle:"スターターパック", starterBuy:"パックを買う", itemShard:"玉片", stamItem:"体力回復", itemSkin:"外見「逐日者」",
-        walletShard:"玉片残高", useItem:"使う", skinZero:"外見のみ · 数値ゼロ", skinEquip:"着ける", skinEquipped:"装備中",
+        walletShard:"玉片残高", skinEquip:"着ける", skinEquipped:"装備中",
         starterValue:"価値アンカー：玉片150 ≈ 初日分 · 体力回復は便利枠 · 外見は数値ゼロ",
         starterNote:"価格アンカー表示 — 実決済未接続、請求なし · 内容固定、ランダムなし · 一回限り、購入後は消える",
         overThirstK:"力尽き · FALLEN", overThirstT:"太陽を追う路に倒れる",
@@ -570,16 +603,16 @@ var T = {
           ["速度", Math.round(CFG.baseSpeed/CFG.pxPerM*3.6)+"→"+Math.round(CFG.maxSpeed/CFG.pxPerM*3.6)+" km/h", " スタート → 最高"],
           ["洪水", "背後から追尾", " 遅くなると咬みつかれる"]
         ]; } },
-  ko: { tabRun:"달리기", tabRec:"기록", tabSet:"설정", recTitle:"기록", setTitle:"설정", bestShards:"한 판 최다 옥편", soundLab:"사운드", chromeMissing:"내비게이션 로드 실패 — 탭하여 새로고침", diffLab:"난이도", diffNormal:"평지", diffHard:"땡볕", diffInferno:"열 개의 해", lockOn:"화면 잠김 — 탭하여 해제", lockOff:"잠금 해제됨 — 탭하여 화면 잠금", dist:"거리", speed:"속도", shard:"옥편", best:"최고 기록", pause:"일시정지", resume:"계속 달리기",
+  ko: { tabRun:"달리기", why:"끝난 이유", tabRec:"기록", tabSet:"설정", recTitle:"기록", setTitle:"설정", bestShards:"한 판 최다 옥편", soundLab:"사운드", chromeMissing:"내비게이션 로드 실패 — 탭하여 새로고침", diffLab:"난이도", diffNormal:"평지", diffHard:"땡볕", diffInferno:"열 개의 해", lockOn:"화면 잠김 — 탭하여 해제", lockOff:"잠금 해제됨 — 탭하여 화면 잠금", dist:"거리", speed:"속도", shard:"옥편", best:"최고 기록", pause:"일시정지", resume:"계속 달리기",
         stam:"체력 STAMINA", sundist:"추일 SUN", flood:"홍수 FLOOD", suns:"잡은 태양",
         tagline:"과부는 태양을 쫓아 죽을 때까지 멈추지 않는다. 태양을 잡아라 — 갈증과 뒤쫓는 홍수에게 잡히기 전에.",
         start:"출발", again:"다시 쫓기", paused:"숨을 고르다", quit:"처음으로",
-        howto:"조작법", ctrls:"화면 탭 / 스페이스 = 점프 (2단 점프 가능) · 오른쪽 스와이프 / Shift = 대시<br/>바위에 부딪혀도 죽지 않지만, 체력이 줄고 홍수가 다가온다.",
-        againhint:"Enter를 눌러 바로 다시 달리기", langlab:"언어",
-        newrec:"신기록!", dashb:"대시", jumpb:"점프", pausekick:"일시정지 · PAUSED",
-        floodClose:"접근 중!", skip:"아무 곳이나 탭하면 건너뜀",
+        howto:"게임 방법", ctrls:"화면 탭 / 스페이스 = 점프 (2단 점프 가능) · 오른쪽 스와이프 / Shift = 대시<br/>바위에 부딪혀도 죽지 않지만, 체력이 줄고 홍수가 다가온다.",
+        langlab:"언어",
+        newrec:"신기록!", dashb:"대시", jumpb:"점프", 
+        
         starterTitle:"스타터 팩", starterBuy:"팩 구매", itemShard:"옥편", stamItem:"체력 회복", itemSkin:"외형 「추일꾼」",
-        walletShard:"옥편 잔액", useItem:"사용", skinZero:"외형 전용 · 수치 없음", skinEquip:"착용", skinEquipped:"착용 중",
+        walletShard:"옥편 잔액", skinEquip:"착용", skinEquipped:"착용 중",
         starterValue:"가치 앵커: 옥편 150 ≈ 첫날 분량 · 체력 회복은 편의 · 외형은 수치 없음",
         starterNote:"가격 앵커 표시 — 실제 결제 미연결, 청구 없음 · 내용 고정, 무작위 없음 · 1회 한정, 구매 후 사라짐",
         overThirstK:"탈진 · FALLEN", overThirstT:"태양을 쫓는 길에 쓰러지다",
@@ -604,12 +637,14 @@ function applyLang(){
   });
   document.querySelectorAll(".langBtn").forEach(function(b){ b.textContent = LANG_NEXT_LABEL[LANG]; });
   document.documentElement.lang = LANG_HTML[LANG];
+  labelIcons();
   buildRules();
   if(typeof renderDifficulty === "function") renderDifficulty();
   if(typeof LOCK !== "undefined" && LOCK) LOCK.relabel();
   if(typeof updateStarterUI === "function") updateStarterUI();
-  if(typeof CHROME !== "undefined" && CHROME) CHROME.relabel();
+  if(typeof CHROME !== "undefined" && CHROME) relabelTabs();
   if(typeof PANEL !== "undefined" && PANEL === "records") renderRecords();
+  if(state === "pause") renderPauseLine();
   var cm = document.getElementById("chromeMissing"); if(cm) cm.textContent = d.chromeMissing;
 }
 function setLang(l){
@@ -622,8 +657,8 @@ function cycleLang(){
   setLang(LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length]);
 }
 function buildRules(){
-  document.getElementById("rulesBox").innerHTML = T[LANG].rules().map(function(r){
-    return '<div class="rule">'+r[0]+' <b>'+r[1]+'</b>'+r[2]+'</div>';
+  document.getElementById("rulesBox").innerHTML = T[LANG].rules().map(function(r, i){
+    return '<div class="rule"><span class="gi">'+glyph(RULE_GLYPHS[i])+'</span>'+r[0]+' <b>'+r[1]+'</b>'+r[2]+'</div>';
   }).join("");
 }
 
@@ -861,7 +896,7 @@ function useStamItem(){
   SAVE.stamItems -= 1;
   P.stam = Math.min(CFG.stamMax, P.stam + 50);
   saveGame(); updateStarterUI(); updateHUD();
-  pop(P.x + 40, groundY + P.y - 84, "+50", "#7fe0ae", 22);
+  pop(P.x + 40, groundY + P.y - 84, "+50", "#7fe0ae", 22, 0, "stamina");
   SFX.shard(3);
   return true;
 }
@@ -874,13 +909,14 @@ function updateStarterUI(){
   var hc = document.getElementById("hStamCount"); if(hc) hc.textContent = "×" + SAVE.stamItems;
   var hb = document.getElementById("btnUseStam"); if(hb) hb.hidden = SAVE.stamItems <= 0;
   var ownsSkin = SAVE.skinsOwned.indexOf(SKIN_ID) >= 0;
-  var sp = document.getElementById("skinPill"); if(sp) sp.hidden = !ownsSkin;
+  var si = document.getElementById("starterInfo"); if(si) si.hidden = SAVE.starterPackOwned;
   var eb = document.getElementById("btnEquipSkin");
   if(eb){
-    eb.hidden = !ownsSkin;
     var equipped = SAVE.equippedSkin === SKIN_ID;
-    eb.textContent = T[LANG][equipped ? "skinEquipped" : "skinEquip"];
-    eb.setAttribute("data-i", equipped ? "skinEquipped" : "skinEquip");
+    eb.hidden = !ownsSkin;
+    eb.setAttribute("aria-pressed", equipped ? "true" : "false");
+    eb.setAttribute("data-ia", equipped ? "skinEquipped" : "skinEquip");
+    setLabel(eb, T[LANG].itemSkin + " — " + T[LANG][equipped ? "skinEquipped" : "skinEquip"]);
   }
 }
 window.updateStarterUI = updateStarterUI;
@@ -907,8 +943,9 @@ function speedPx(){
 function speedMS(){ return speedPx() / CFG.pxPerM; }
 
 /* ---------- fx ---------- */
-function pop(x, y, text, color, size, rot){
-  POPS.push({ x:x, y:y, text:text, color:color, size:size||26, rot:rot||(Math.random()*0.5-0.25), t:0, life:0.75 });
+/* impact pop: number (what the hit cost or paid, straight from CFG) beside its glyph */
+function pop(x, y, text, color, size, rot, glyphId){
+  POPS.push({ x:x, y:y, text:text, glyph:glyphId||"", color:color, size:size||26, rot:rot||(Math.random()*0.3-0.15), t:0, life:0.75 });
 }
 function burst(x, y, col, n, spd){
   for(var i=0;i<n;i++){
@@ -978,13 +1015,13 @@ function jump(){
   if(state !== "run") return;
   ac();
   if(P.y >= 0){ P.vy = -CFG.jumpV; P.jumps = 1; SFX.jump(); burst(P.x+20, groundY, "#8a7350", 5, 90); }
-  else if(P.jumps < 2){ P.vy = -CFG.jump2V; P.jumps = 2; SFX.jump2(); burst(P.x+20, P.y+56, "#7fe0ae", 6, 110); pop(P.x+30, P.y-14, "ヒュッ", "#7fe0ae", 20); }
+  else if(P.jumps < 2){ P.vy = -CFG.jump2V; P.jumps = 2; SFX.jump2(); burst(P.x+20, P.y+56, "#7fe0ae", 6, 110); }
 }
 function dash(){
   if(state !== "run" || P.dashCd > 0 || P.stam < CFG.dashCost) return;
   ac();
   P.dashT = CFG.dashTime; P.dashCd = CFG.dashCd; P.stam -= CFG.dashCost;
-  SFX.dash(); pop(P.x+44, P.y+6, "ヒュッ！", "#efe3c2", 24);
+  SFX.dash(); pop(P.x+44, groundY+P.y-70, "−"+CFG.dashCost, "#efe3c2", 20, 0, "stamina");
   burst(P.x, P.y+40, "#d9c9a3", 8, 130);
 }
 function hideOv(id){
@@ -996,12 +1033,13 @@ function startRun(){
   clearCeremony(); CER = null;
   if(PANEL) toRunTab();
   reset(); state = "run"; ac();
-  if(LOCK) LOCK.roundStart();
+  RELOCK = false; if(LOCK) LOCK.roundStart();
+  el("overWhy").open = false;
   hideOv("ovStart"); hideOv("ovOver");
   el("ovPause").classList.add("hidden");
-  // the start is a moment, not a cut: sunrise flash, dust off the line, the shout
+  // the start is a moment, not a cut: sunrise flash, dust off the line, the sun itself
   doFlash(0.5); sunFlare = 1;
-  pop(P.x+90, groundY-140, "逐！", "#e8c268", 40);
+  pop(P.x+90, groundY-140, "", "#e8c268", 44, 0, "sun");
   burst(P.x+16, groundY-2, "#8a7350", 12, 150);
   burstKind("spark", P.x+10, groundY-40, false);
   SFX.dash();
@@ -1055,7 +1093,6 @@ function startCeremony(){
   if(!CER) return;
   document.querySelectorAll("#ovOver .statgrid .pill").forEach(function(p){ p.classList.add("pre"); });
   el("oDist").textContent = "0 m"; el("oShard").textContent = "0"; el("oSuns").textContent = "0"; el("oBest").textContent = "0 m";
-  el("skipHint").classList.remove("gone");
   CER.step = 0;
   if(reduced){ finishCeremony(); return; }
   cerLater(function(){ cerRow("oDist", CER.dist, " m"); }, 200);
@@ -1072,7 +1109,6 @@ function finishCeremony(){
   el("oShard").textContent = CER.shards;
   el("oSuns").textContent = CER.suns;
   el("oBest").textContent = CER.best + " m";
-  el("skipHint").classList.add("gone");
   if(CER.isRec){
     el("newRec").classList.add("show");   // the finale: the record banner, glowing last
     SFX.sun();
@@ -1136,7 +1172,7 @@ function update(dt){
   if(sunM <= 0){
     sunsCaught++; sunM = CFG.sunReset; SFX.sun(); doFlash(0.55); slowmo = 0.25;
     setTimeout(function(){ slowmo = 1; }, 260);
-    pop(W*0.62, 120, "日輪！", "#e8c268", 44); pop(W*0.62, 168, "つかまえた！", "#efe3c2", 22);
+    pop(W*0.56, 170, "+1", "#e8c268", 44, 0, "sun"); pop(W*0.56, 218, "+20", "#7fe0ae", 22, 0, "stamina");
     burstKind("gold", W*0.56, groundY - 220, true);
     burstKind("gold", P.x + 30, groundY + P.y - 60, false);
     sunFlare = 1;
@@ -1205,7 +1241,7 @@ function update(dt){
       o.hit = true;
       if(P.dashT > 0){
         OBS.splice(i,1); shardsGot++; SFX.smash(); shake(0.28); hitstop = 0.05;
-        pop(o.x, o.y-16, o.kind === "thorn" ? "パキッ！" : o.kind === "bird" ? "バサッ！" : "バキッ！", "#e4572e", 30);
+        pop(o.x, o.y-16, "+1", "#7fe0ae", 28, 0, "jade");
         burstKind(o.kind, o.x+o.w/2, o.y+o.h/2, true);
         if(o.kind === "bird") tumbleBird(o.x, o.y);
         continue;
@@ -1215,7 +1251,7 @@ function update(dt){
         // screen shake, hit-stop, red flash, impact pop and a particle burst
         P.stam -= CFG.crashStam; P.crashT = CFG.crashSlowTime; P.invuln = 1.2; P.hurtT = 0.38;
         SFX.crash(); shake(0.55); hitstop = 0.09; doFlash(0.3, "#e4572e");
-        pop(px+30, py-22, "ドン！", "#e4572e", 34);
+        pop(px+30, py-22, "−"+CFG.crashStam, "#ff8a66", 32, 0, "stamina");
         burst(px+pw, py+30, "#c98d54", 12, 200);
         burst(px+pw, py+30, "#e4572e", 6, 150);
         burstKind(o.kind, o.x+o.w/2, o.y+o.h/2, false);   // the obstacle answers in its own debris
@@ -1229,7 +1265,7 @@ function update(dt){
       var gap = Math.abs((py+ph) - hy);
       if(gap < CFG.grazePx + 30 && P.y < 0 || (o.kind==="bird" && Math.abs((py) - (hy+hh)) < 20)){
         P.stam = Math.min(CFG.stamMax, P.stam + 1); SFX.graze();
-        pop(px+40, py-16, "ザッ", "#7fe0ae", 22);
+        pop(px+40, py-16, "+1", "#7fe0ae", 19, 0, "stamina");
         burstKind("spark", px+pw, py+26, false);
         for(var gz=0; gz<3; gz++) WINDS.push({ x: px+30+gz*10, y: py+8+gz*16, len: 30+Math.random()*30, sp: sp*1.9+260, a: 0.22 });
       }
@@ -1246,7 +1282,7 @@ function update(dt){
       SHARDS.splice(j,1); shardsGot++; shardCombo++;
       P.stam = Math.min(CFG.stamMax, P.stam + CFG.shardStam);
       SFX.shard(shardCombo);
-      pop(s.x, s.y-14, "キラッ", "#7fe0ae", 19, Math.random()*0.4-0.2);
+      pop(s.x, s.y-14, "+1", "#7fe0ae", 18, 0, "jade");
       burst(s.x+9, s.y+9, "#7fe0ae", 6, 120);
     }
   }
@@ -1262,7 +1298,7 @@ var el = function(id){ return document.getElementById(id); };
 function updateHUD(){
   el("hDist").textContent = Math.floor(distM) + " m";
   // printed = current computed speed: standing still (title / fallen) prints 0
-  el("hSpeed").textContent = Math.round((state === "run" ? speedMS() : 0)*3.6) + " km/h";
+  el("hSpeed").textContent = Math.round((state === "run" ? speedMS() : 0)*3.6);
   el("hShard").textContent = shardsGot;
   el("hBest").textContent = best + " m";
   el("stamVal").textContent = Math.ceil(P.stam);
@@ -1272,7 +1308,8 @@ function updateHUD(){
   el("sunFill").style.width = Math.max(0, Math.min(100, (1 - sunM/CFG.sunStart)*100)) + "%";
   var fpct = Math.max(0, Math.min(100, floodGap / CFG.floodSafe * 100));
   el("floodFill").style.width = fpct + "%";
-  el("floodVal").textContent = floodGap < 90 ? T[LANG].floodClose : Math.round(floodGap / CFG.pxPerM) + " m";
+  el("floodVal").textContent = Math.round(floodGap / CFG.pxPerM) + " m";
+  el("floodMeter").classList.toggle("close", floodGap < 90);
 }
 el("hBest").textContent = best + " m";
 
@@ -1329,10 +1366,7 @@ function render(dt){
       ctx.fillStyle = "#bcd9ea";
       ctx.fillRect(fx+2, groundY-124+Math.sin(t*9)*4, 5, 8);
       if(floodGap < 110 && state==="run"){
-        ctx.save(); ctx.translate(P.x-16, groundY+P.y-84); ctx.rotate(-0.14);
-        ctx.font = "900 26px " + getComputedStyle(document.body).getPropertyValue("--serif");
-        ctx.fillStyle = "#7fc4e8"; ctx.strokeStyle = "#10222f"; ctx.lineWidth = 4;
-        var wtxt = "ザバーン！"; ctx.strokeText(wtxt,-30,0); ctx.fillText(wtxt,-30,0); ctx.restore();
+        if(window.DawnGlyph) DawnGlyph.draw(ctx, "flood", P.x-14, groundY+P.y-84, 30, { color:"#7fc4e8", halo:3, haloColor:"#10222f" });
       }
     }
   }
@@ -1440,14 +1474,17 @@ function render(dt){
   });
   ctx.globalAlpha = 1;
 
-  // onomatopoeia pops — manga FX text: rotated, outlined, scaled by age
+  // impact pops — glyph + number: outlined, scaled by age
   POPS.forEach(function(p){
     var k = p.t/p.life, sc = k < 0.18 ? 0.5 + (k/0.18)*0.62 : 1.12 - k*0.12;
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(sc, sc);
     ctx.globalAlpha = k > 0.7 ? 1-(k-0.7)/0.3 : 1;
-    ctx.font = "900 " + p.size + "px 'Noto Serif TC','Songti TC',serif";
-    ctx.lineWidth = 5; ctx.strokeStyle = "#171310"; ctx.strokeText(p.text, 0, 0);
-    ctx.fillStyle = p.color; ctx.fillText(p.text, 0, 0);
+    if(p.glyph && window.DawnGlyph) DawnGlyph.draw(ctx, p.glyph, -p.size*0.62, -p.size*0.34, p.size*1.1, { color:p.color, halo:2.5, haloColor:"#171310" });
+    if(p.text){
+      ctx.font = "900 " + p.size + "px 'SF Mono',ui-monospace,Menlo,monospace";
+      ctx.lineWidth = 5; ctx.strokeStyle = "#171310"; ctx.strokeText(p.text, 0, 0);
+      ctx.fillStyle = p.color; ctx.fillText(p.text, 0, 0);
+    }
     ctx.restore();
   });
   ctx.globalAlpha = 1;
@@ -1475,7 +1512,7 @@ function drawRange(off, base, amp, col, seed){
 var tsX = 0, tsY = 0, tsT = 0, tsOnControl = false;
 document.addEventListener("touchstart", function(e){
   var t = e.changedTouches[0]; tsX = t.clientX; tsY = t.clientY; tsT = performance.now();
-  tsOnControl = !!(e.target && e.target.closest && e.target.closest(".tbtn, button"));
+  tsOnControl = !!(e.target && e.target.closest && e.target.closest(".tbtn, button, summary"));
 }, { passive:true });
 document.addEventListener("touchend", function(e){
   if(state !== "run" || tsOnControl) return;   // taps on buttons are the buttons' own business
@@ -1486,6 +1523,10 @@ document.addEventListener("touchend", function(e){
 }, { passive:true });
 cv.addEventListener("mousedown", function(){ if(state==="run") jump(); });
 document.addEventListener("keydown", function(e){
+  // typing in a field is typing; off the run, Enter / Space on a focused control belong to that control
+  var on = e.target && e.target.closest ? e.target : null;
+  if(on && on.closest("input,textarea")) return;
+  if(on && state !== "run" && (e.code === "Enter" || e.code === "Space") && on.closest("button,summary")) return;
   if(e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW"){ e.preventDefault(); if(state==="run") jump(); else if(state==="ready") startRun(); }
   if(e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "ArrowRight" || e.code === "KeyD"){ if(state==="run") dash(); }
   if(e.code === "Enter"){ if(state==="over" && CER && !CER.done) finishCeremony(); else if(state==="ready" || state==="over") startRun(); }
@@ -1500,7 +1541,7 @@ function bindBtn(id, fn){
 bindBtn("btnJump", jump);
 bindBtn("btnDash", dash);
 el("ovOver").addEventListener("click", function(e){
-  if(e.target.closest && e.target.closest("button")) return;   // buttons keep their own job
+  if(e.target.closest && e.target.closest("button,summary")) return;   // controls keep their own job
   if(CER && !CER.done) finishCeremony();
 });
 el("btnBuyStarter").addEventListener("click", function(){ buyStarterPack(); });
@@ -1510,7 +1551,7 @@ el("btnStart").addEventListener("click", startRun);
 el("btnAgain").addEventListener("click", startRun);
 el("btnResume").addEventListener("click", togglePause);
 el("btnQuit").addEventListener("click", function(){
-  state = "ready"; reset();
+  state = "ready"; reset(); RELOCK = false;
   if(LOCK) LOCK.roundEnd();
   el("ovPause").classList.add("hidden"); el("ovOver").classList.add("hidden");
   el("ovStart").classList.remove("hidden"); updateHUD();
@@ -1518,17 +1559,30 @@ el("btnQuit").addEventListener("click", function(){
 document.querySelectorAll(".langBtn").forEach(function(b){ b.addEventListener("click", cycleLang); });
 function toggleSound(){
   soundOn = !soundOn;
-  document.querySelectorAll(".sndBtn").forEach(function(b){ b.textContent = soundOn ? "♪ ON" : "♪ OFF"; });
+  renderSound();
   if(soundOn) ac();
 }
+function renderSound(){
+  document.querySelectorAll(".sndBtn").forEach(function(b){
+    b.innerHTML = glyph(soundOn ? "sound-on" : "sound-off", soundOn ? "♪ ON" : "♪ OFF");
+    setLabel(b, T[LANG].soundLab); b.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  });
+}
 document.querySelectorAll(".sndBtn").forEach(function(b){ b.addEventListener("click", toggleSound); });
+function renderPauseLine(){
+  var m = Math.floor(distM), left = Math.max(0, Math.round(sunM)), d = T[LANG];
+  el("pauseLine").innerHTML = '<span class="pill"><span class="gi">' + glyph("distance", d.dist) + '</span><span class="val">' + m + ' m</span></span>' +
+    '<span class="pill sun"><span class="gi">' + glyph("sun", d.sundist) + '</span><span class="val">' + left + ' m</span></span>';
+  el("pauseLine").setAttribute("aria-label", d.pauseText(m, left));
+}
 function togglePause(){
   if(state === "run"){
     state = "pause";
-    el("pauseLine").textContent = T[LANG].pauseText(Math.floor(distM), Math.max(0,Math.round(sunM)));
+    renderPauseLine();
     el("ovPause").classList.remove("hidden");
   } else if(state === "pause"){
     state = "run"; last = performance.now();
+    if(RELOCK){ RELOCK = false; if(LOCK) LOCK.roundStart(); }
     el("ovPause").classList.add("hidden");
   }
 }
@@ -1579,9 +1633,15 @@ window.SUNCHASER.lock = function(){ return LOCK; };
 /* ---------- Dawn game chrome (Dawn-Design §7, conv-482) ----------
    The one shared DawnGameChrome v1: header along the top = this game's HUD (moved in,
    listeners kept), footer tabs along the bottom = primary nav. 逐日 is the stage itself;
-   紀錄 / 設定 open a plaque over it. Leaving the stage mid-run pauses the run (never a
+   紀錄 / 玩法 / 設定 open a plaque over it. Leaving the stage mid-run pauses the run (never a
    silent lost run); coming back shows the pause plaque so the player resumes on purpose. */
 var CHROME = null, PANEL = null;
+var RELOCK = false;   // a panel opened mid-run frees the scroll lock (the plaque scrolls); resuming takes it back
+/* the shared chrome writes each tab's word; here the glyph takes its place and the word becomes the label */
+function relabelTabs(){
+  CHROME.relabel();
+  Object.keys(TAB_GLYPHS).forEach(function(k){ var b = el("dgcTab-" + k), w = b.textContent; setLabel(b, w); b.innerHTML = glyph(TAB_GLYPHS[k], w); });
+}
 function renderRecords(){
   var d = T[LANG];
   el("rBest").textContent = best + " m";
@@ -1592,10 +1652,13 @@ function renderRecords(){
 function showPanel(key){
   PANEL = key || null;
   el("pRecords").hidden = PANEL !== "records";
+  el("pInfo").hidden = PANEL !== "info";
   el("pSettings").hidden = PANEL !== "settings";
+  if(PANEL && LOCK && LOCK.locked()){ RELOCK = true; LOCK.roundEnd(); }
   if(PANEL === "records") renderRecords();
   el("ovPanel").classList.toggle("hidden", !PANEL);
   el("wrap").classList.toggle("panel-open", !!PANEL);
+  el("ovPanel").firstElementChild.scrollTop = 0;
 }
 function toRunTab(){ showPanel(null); if(CHROME) CHROME.setActive("run"); }
 function onTab(key){
@@ -1609,6 +1672,7 @@ if(window.DawnGameChrome){
     tabs: [
       { key: "run",      label: function(){ return T[LANG].tabRun; } },
       { key: "records",  label: function(){ return T[LANG].tabRec; } },
+      { key: "info",     label: function(){ return T[LANG].howto; } },
       { key: "settings", label: function(){ return T[LANG].tabSet; } }
     ]
   });
@@ -1655,7 +1719,7 @@ function curLang(){try{var v=localStorage.getItem(LANGKEY)||"";if(v.indexOf("en"
 function unlocked(){try{return !!localStorage.getItem(FLAG);}catch(e){return false;}}
 window.dawnTesterUnlocked=unlocked;
 function fire(){try{document.dispatchEvent(new CustomEvent("dawn-tester-change",{detail:{unlocked:unlocked()}}));}catch(e){}}
-function scanPacks(){var t=S[curLang()];document.querySelectorAll("[data-pack-buy]").forEach(function(b){if(b.getAttribute("data-dawn-orig")===null)b.setAttribute("data-dawn-orig",b.textContent);if(unlocked()){if(b.textContent!==t.testBuy)b.textContent=t.testBuy;b.setAttribute("data-dawn-tester","1");}else{var orig=b.getAttribute("data-dawn-orig");if(orig!==null&&b.textContent!==orig)b.textContent=orig;b.removeAttribute("data-dawn-tester");}});}
+function scanPacks(){var t=S[curLang()];document.querySelectorAll("[data-pack-buy]").forEach(function(b){if(b.getAttribute("data-dawn-orig")===null)b.setAttribute("data-dawn-orig",b.textContent);if(unlocked()){if(b.textContent!=="$0")b.textContent="$0";if(b.getAttribute("aria-label")!==t.testBuy){b.setAttribute("aria-label",t.testBuy);b.title=t.testBuy;}b.setAttribute("data-dawn-tester","1");}else if(b.getAttribute("data-dawn-tester")){b.textContent=b.getAttribute("data-dawn-orig");b.removeAttribute("data-dawn-tester");if(window.labelIcons)window.labelIcons();}});}
 var box=null,msgEl=null,lastLang=null;
 function render(msg,kind){
  var t=S[curLang()];lastLang=curLang();if(!box)return;

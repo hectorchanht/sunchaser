@@ -22,10 +22,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(process.env.SUNCHASER_ROOT || join(dirname(fileURLToPath(import.meta.url)), ".."));
 const SHARED_URL = "https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js";
 
-const KNOWN_BUGS = new Set([
-  "meta: index.html links the web manifest",
-  "meta: index.html links apple-touch-icon and a real favicon",
-]);
+const KNOWN_BUGS = new Set([]);
 
 let failed = 0, passed = 0, bugs = 0;
 function check(name, ok, detail = "") {
@@ -166,22 +163,22 @@ async function audioSuite() {
   console.log("\n[audio]");
   let { ctx, page, errors } = await open(FAKE_AUDIO);
   const ALL_SFX = () => { for (const k of Object.keys(SFX)) SFX[k](3); };
-  const fire = (p) => p.evaluate((src) => { const n0 = window.__audioNodes; (0, eval)("(" + src + ")")(); return { nodes: window.__audioNodes - n0, ctxs: window.__audioCtxs, label: document.getElementById("btnSound").textContent }; }, ALL_SFX.toString());
+  const fire = (p) => p.evaluate((src) => { const n0 = window.__audioNodes; (0, eval)("(" + src + ")")(); return { nodes: window.__audioNodes - n0, ctxs: window.__audioCtxs, label: document.getElementById("btnSound").getAttribute("aria-pressed") + "/" + document.querySelector("#btnSound svg").dataset.glyph }; }, ALL_SFX.toString());
 
-  let s = await page.evaluate(() => ({ ctxs: window.__audioCtxs, label: document.getElementById("btnSound").textContent }));
+  let s = await page.evaluate(() => ({ ctxs: window.__audioCtxs, label: document.getElementById("btnSound").getAttribute("aria-pressed") + "/" + document.querySelector("#btnSound svg").dataset.glyph }));
   check("audio: no AudioContext before the player does anything", s.ctxs === 0, JSON.stringify(s));
   s = await fire(page);
-  check("audio: sound ON — every SFX builds Web Audio nodes", s.nodes > 0 && s.label === "♪ ON", JSON.stringify(s));
+  check("audio: sound ON — every SFX builds Web Audio nodes", s.nodes > 0 && s.label === "true/sound-on", JSON.stringify(s));
   check("audio: one AudioContext is reused, not one per sound", s.ctxs === 1, JSON.stringify(s));
 
   // the start overlay covers the HUD; the ♪ button is reachable once a run is on
   await page.evaluate(() => __cleanRun());
   await page.click("#btnSound");
   s = await fire(page);
-  check("audio: ♪ toggle OFF relabels and silences every SFX (0 nodes)", s.nodes === 0 && s.label === "♪ OFF", JSON.stringify(s));
+  check("audio: ♪ toggle OFF relabels and silences every SFX (0 nodes)", s.nodes === 0 && s.label === "false/sound-off", JSON.stringify(s));
   await page.click("#btnSound");
   s = await fire(page);
-  check("audio: ♪ toggle back ON relabels and sounds again", s.nodes > 0 && s.label === "♪ ON", JSON.stringify(s));
+  check("audio: ♪ toggle back ON relabels and sounds again", s.nodes > 0 && s.label === "true/sound-on", JSON.stringify(s));
 
   s = await page.evaluate(() => { __cleanRun(); const n0 = window.__audioNodes; P.stam = 40; SFX.jump(); return window.__audioNodes - n0; });
   check("audio: a run start does not break SFX", s > 0, String(s));

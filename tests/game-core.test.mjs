@@ -291,7 +291,7 @@ async function i18nSuite() {
   await page.evaluate(() => setLang("en"));
   await page.reload({ waitUntil: "load" });
   await page.waitForFunction(() => typeof update === "function");
-  const r = await page.evaluate(() => ({ lang: LANG, start: document.getElementById("btnStart").textContent, rules: document.getElementById("rulesBox").innerText, drain: CFG.stamDrain, crash: CFG.crashStam, sun: CFG.sunSpeed }));
+  const r = await page.evaluate(() => ({ lang: LANG, start: document.getElementById("btnStart").getAttribute("aria-label"), rules: document.getElementById("rulesBox").textContent, drain: CFG.stamDrain, crash: CFG.crashStam, sun: CFG.sunSpeed }));
   check("i18n: language persists across reload", r.lang === "en" && r.start === "RUN", JSON.stringify(r));
   check("i18n: rules plaque prints the CFG numbers", r.rules.includes("−" + r.drain) && r.rules.includes("−" + r.crash) && r.rules.includes(r.sun + " m/s"), r.rules);
   const bad = await page.evaluate(() => { setLang("xx"); return LANG; });
@@ -303,6 +303,7 @@ async function i18nSuite() {
 async function testerSuite() {
   console.log("\n[tester]");
   const { ctx, page, errors } = await open();
+  await page.click("#dgcTab-settings");   // the redeem box lives in the 設定 tab
   await page.waitForSelector("#dawnRedeemInput");
   const orig = await page.locator("#btnBuyStarter").textContent();
   await page.fill("#dawnRedeemInput", "nope");
@@ -311,12 +312,12 @@ async function testerSuite() {
   check("tester: wrong code is refused", s.flag === null && s.msg.includes("bad"), JSON.stringify(s));
   await page.fill("#dawnRedeemInput", "  dawn222 ");
   await page.click("#dawnRedeemBtn");
-  s = await page.evaluate(() => ({ flag: localStorage.getItem("dawn-tester-unlock"), api: window.dawnTesterUnlocked(), btn: document.getElementById("btnBuyStarter").textContent, tag: document.getElementById("btnBuyStarter").getAttribute("data-dawn-tester") }));
+  s = await page.evaluate(() => ({ flag: localStorage.getItem("dawn-tester-unlock"), api: window.dawnTesterUnlocked(), btn: document.getElementById("btnBuyStarter").textContent, label: document.getElementById("btnBuyStarter").getAttribute("aria-label"), tag: document.getElementById("btnBuyStarter").getAttribute("data-dawn-tester") }));
   check("tester: DAWN222 (case/space-insensitive) sets the flag", s.flag === "1" && s.api === true, JSON.stringify(s));
-  check("tester: pack button relabels to Test purchase", s.btn === "測試購買" && s.tag === "1", JSON.stringify(s));
+  check("tester: pack button relabels to Test purchase", s.btn === "$0" && s.label === "測試購買" && s.tag === "1", JSON.stringify(s));
   await page.click("#dawnRedeemClear");
-  s = await page.evaluate(() => ({ flag: localStorage.getItem("dawn-tester-unlock"), btn: document.getElementById("btnBuyStarter").textContent }));
-  check("tester: clear removes the flag and restores the label", s.flag === null && s.btn === orig, JSON.stringify(s) + " orig=" + orig);
+  s = await page.evaluate(() => ({ flag: localStorage.getItem("dawn-tester-unlock"), btn: document.getElementById("btnBuyStarter").textContent, label: document.getElementById("btnBuyStarter").getAttribute("aria-label") }));
+  check("tester: clear removes the flag and restores the label", s.flag === null && s.btn === orig && s.label === "買入禮包 US$0.99", JSON.stringify(s) + " orig=" + orig);
   check("tester: no page errors", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }

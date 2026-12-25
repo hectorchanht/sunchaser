@@ -1,12 +1,12 @@
 // Sun Chaser seam tests — Dawn game chrome (Dawn-Design §7, conv-482; fleet design lint T21).
 // Fails if broken:
 //   (i)   the game surface carries a header along the top (resources = the HUD, moved in) and footer tabs
-//         along the bottom (3 tabs, one row, >=44px, exactly one current), from the ONE shared lib by URL
+//         along the bottom (4 glyph tabs, one row, >=44px, exactly one current), from the ONE shared lib by URL
 //   (ii)  play stays clear of the chrome: meters below the header, DASH/JUMP above the tabs, the lock above the header
 //   (iii) leaving the stage mid-run pauses it (no lost run), one plaque at a time, 逐日 brings the pause plaque back
 //   (iv)  tabs follow the language cycle; 紀錄 prints the saved records; 設定 sound + language work
 //   (v)   if the shared chrome fails to load, the tab row says so (tap reloads) and the game still starts
-//   (vi)  design lint T7/T11/T12: the how-to sits in a closed <details>; meters + DASH/JUMP are hidden on the start
+//   (vi)  design lint T7/T11/T12: the how-to sits in the 玩法 tab; meters + DASH/JUMP are hidden on the start
 //         plaque (nothing under it) and shown once the run starts; the flood meter prints a value, never a bare "—"
 // plus: the shared lib is served at its URL with the pinned MD5, and the page carries no vendored copy.
 //
@@ -81,8 +81,8 @@ for (const vp of [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
   check("(i) header along the top edge, full width", hd && hd.top <= 1 && hd.w >= W * 0.99, JSON.stringify(hd));
   check("(i) header carries the HUD (resources)", await page.evaluate(() => document.querySelector("header[data-game-chrome=header]").contains(document.getElementById("hud")) && /\d/.test(document.getElementById("hDist").textContent)));
   check("(i) footer tabs along the bottom edge, full width", nv && Math.abs(nv.bottom - H) <= 1 && nv.w >= W * 0.99, JSON.stringify(nv));
-  const tabs = await page.evaluate(() => [...document.querySelectorAll("nav[data-game-chrome=footer] button")].map((b) => { const r = b.getBoundingClientRect(); return { t: b.textContent, top: r.top, h: r.height, cur: b.getAttribute("aria-current") }; }));
-  check("(i) 3 tabs 逐日/紀錄/設定 on one row, each >=44px", tabs.length === 3 && tabs.map((t) => t.t).join("/") === "逐日/紀錄/設定" && tabs.every((t) => t.h >= 44 && Math.abs(t.top - tabs[0].top) < 1), JSON.stringify(tabs));
+  const tabs = await page.evaluate(() => [...document.querySelectorAll("nav[data-game-chrome=footer] button")].map((b) => { const r = b.getBoundingClientRect(); return { t: b.getAttribute("aria-label"), g: b.querySelectorAll("svg[data-glyph]").length, w: b.textContent.trim(), top: r.top, h: r.height, cur: b.getAttribute("aria-current") }; }));
+  check("(i) 4 glyph tabs 逐日/紀錄/玩法/設定 on one row, each >=44px, the word is the label", tabs.length === 4 && tabs.map((t) => t.t).join("/") === "逐日/紀錄/玩法/設定" && tabs.every((t) => t.g === 1 && !t.w && t.h >= 44 && Math.abs(t.top - tabs[0].top) < 1), JSON.stringify(tabs));
   check("(i) exactly one current tab (逐日)", tabs.filter((t) => t.cur === "page").length === 1 && tabs[0].cur === "page");
   // (ii)
   const mt = await box(page, "#meters"), tc = await box(page, "#btnJump"), lk = await box(page, "#btnLock");
@@ -92,16 +92,14 @@ for (const vp of [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
   check("(ii) start plaque sits between header and tabs", await page.evaluate(() => { const p = document.querySelector("#ovStart .plaque").getBoundingClientRect(), h = document.getElementById("dgcHeader").getBoundingClientRect(), n = document.getElementById("dgcTabs").getBoundingClientRect(); return p.top >= h.bottom && p.bottom <= n.top; }));
   // (vi) before the run
   const vis = (sel) => page.evaluate((q) => getComputedStyle(document.querySelector(q)).visibility, sel);
-  const howTo = await page.evaluate(() => { const d = document.getElementById("howTo"), b = d && d.querySelector("summary"); return d && { tag: d.tagName, open: d.open, sum: b && b.getBoundingClientRect().height, prose: d.querySelector("[data-i=ctrls]").textContent }; });
-  check("(vi) T7 how-to prose sits in a closed <details> with a visible summary", howTo && howTo.tag === "DETAILS" && !howTo.open && howTo.sum >= 24 && /空格/.test(howTo.prose), JSON.stringify(howTo));
-  check("(vi) T7 no how-to prose left on the start plaque surface", await page.evaluate(() => [...document.querySelectorAll("#ovStart [data-i=ctrls]")].every((e) => e.closest("details#howTo"))));
+  check("(vi) T7 how-to prose lives in the 玩法 tab, closed until asked for, never on the start plaque", await page.evaluate(() => { const c = document.querySelector("[data-i=ctrls]"); return document.querySelectorAll("[data-i=ctrls]").length === 1 && !!c.closest("#pInfo") && c.getClientRects().length === 0 && /空格/.test(c.textContent); }));
   check("(vi) T11 meters + DASH/JUMP hidden under the start plaque", (await vis("#meters")) === "hidden" && (await vis("#touch")) === "hidden");
   // (iii)
   await page.click("#btnStart"); await page.waitForTimeout(400);
   check("(iii) run started on 逐日", (await st(page)).state === "run");
   check("(vi) T11 meters + DASH/JUMP shown once the run starts", (await vis("#meters")) === "visible" && (await vis("#touch")) === "visible");
   const fv = await page.evaluate(() => document.getElementById("floodVal").textContent);
-  check("(vi) T12 flood meter prints the gap (N m / 迫近), never a bare placeholder", /^\d+ m$|迫近/.test(fv), fv);
+  check("(vi) T12 flood meter prints the gap (N m), never a bare placeholder", /^\d+ m$/.test(fv), fv);
   await page.click("#dgcTab-records"); await page.waitForTimeout(150);
   let s = await st(page);
   check("(iii) 紀錄 mid-run pauses the run and opens the panel", s.state === "pause" && s.panel === "records" && s.panelShown && s.active === "records", JSON.stringify(s));
@@ -122,10 +120,10 @@ for (const vp of [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
   check("(iv) 紀錄 prints the saved records", await page.evaluate(() => document.getElementById("rBest").textContent === "1234 m" && document.getElementById("rShards").textContent === "56" && document.getElementById("rBal").textContent === "78"));
   await page.click("#dgcTab-settings"); await page.waitForTimeout(100);
   await page.click("#btnSound2");
-  check("(iv) 設定 sound toggles the one sound state (both buttons agree)", await page.evaluate(() => soundOn === false && document.getElementById("btnSound").textContent === "♪ OFF" && document.getElementById("btnSound2").textContent === "♪ OFF"));
+  check("(iv) 設定 sound toggles the one sound state (both buttons agree)", await page.evaluate(() => soundOn === false && ["btnSound", "btnSound2"].every((i) => document.getElementById(i).getAttribute("aria-pressed") === "false" && document.querySelector("#" + i + " svg").dataset.glyph === "sound-off")));
   await page.click("#pSettings .langBtn"); await page.waitForTimeout(100);
-  const en = await page.evaluate(() => [LANG, [...document.querySelectorAll(".dgc-tab")].map((b) => b.textContent).join("/"), document.getElementById("dgcTabs").getAttribute("aria-label")]);
-  check("(iv) language cycle relabels the tabs", en[0] === "en" && en[1] === "Run/Records/Settings" && en[2] === "Main", JSON.stringify(en));
+  const en = await page.evaluate(() => [LANG, [...document.querySelectorAll(".dgc-tab")].map((b) => b.getAttribute("aria-label")).join("/"), document.getElementById("dgcTabs").getAttribute("aria-label")]);
+  check("(iv) language cycle relabels the tabs", en[0] === "en" && en[1] === "Run/Records/How to play/Settings" && en[2] === "Main", JSON.stringify(en));
   check("(iv) no page errors", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }

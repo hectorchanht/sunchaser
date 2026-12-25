@@ -10,3 +10,5 @@ Live site files for https://sunchaser.dawnstudio.app/ — this repo is the deplo
 
 Do NOT direct-upload this project (pages-deploy-dir.py is rejected on git-connected projects).
 Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
+
+**Icon law (2026-12-25, conv-1771):** start, run, pause and settlement show glyph + number only; the words are `aria-label`s there and are printed in the 玩法 / 紀錄 / 設定 tabs. Glyphs come from the shared [Dawn Glyph Lib](https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js): markup says `data-g="<glyph id>" data-ia="<string key>"`, `labelIcons()` fills both. A new glyph is added to that lib first, never drawn here. If the lib does not load, the words show instead. Test: `node tests/icon-law.test.mjs [--live]`.
