@@ -430,7 +430,7 @@
 <!-- Dawn Focus Lock: the one shared copy, loaded by URL only (no vendored copy). -->
 <script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
 <!-- Dawn Glyph Lib: the one shared icon identity, loaded by URL only (sprite mounted once, no private symbols). -->
-<script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js"></script>
+<script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.5.0"></script>
 <!-- Dawn Game Chrome: the one shared header + footer tabs (Dawn-Design §7), loaded by URL only. -->
 <script src="https://dawnstudio.app/lib/dawn-game-chrome/v1/dawn-game-chrome.js"></script>
 <script>
@@ -498,12 +498,14 @@ var GLYPHS = ["distance","boot","jade","trophy","pause","sound-on","sound-off","
   "gift","skin","play","info","retry","home","language","settings","hp-ko"];
 var RULE_GLYPHS = ["stamina","jade","dash","hp-ko","sun","boot","flood"];   // same order as T[lang].rules()
 var TAB_GLYPHS = { run:"sun", records:"trophy", info:"info", settings:"settings" };
-if(window.DawnGlyph) DawnGlyph.mountSprite(GLYPHS);
-else console.error("Sun Chaser: shared Dawn Glyph Lib did not load — labels fall back to words");
+// usable = loaded AND new enough: a cached older copy lacks ids, and the lib throws on an unknown id
+var DG = window.DawnGlyph && GLYPHS.every(function(id){ return DawnGlyph.has(id); }) ? DawnGlyph : null;
+if(DG) DG.mountSprite(GLYPHS);
+else console.error("Sun Chaser: shared Dawn Glyph Lib missing or too old — labels fall back to words");
 /* glyph markup; when the shared lib is missing the word itself shows, never a blank button */
 function glyph(id, label, n){
-  if(!window.DawnGlyph) return label || "";
-  var g = DawnGlyph.use(id), out = ""; for(var i = 0; i < (n||1); i++) out += g; return out;
+  if(!DG) return label || "";
+  var g = DG.use(id), out = ""; for(var i = 0; i < (n||1); i++) out += g; return out;
 }
 function setLabel(el, label){ el.setAttribute("aria-label", label); el.title = label; }
 function labelIcons(){
@@ -1366,7 +1368,7 @@ function render(dt){
       ctx.fillStyle = "#bcd9ea";
       ctx.fillRect(fx+2, groundY-124+Math.sin(t*9)*4, 5, 8);
       if(floodGap < 110 && state==="run"){
-        if(window.DawnGlyph) DawnGlyph.draw(ctx, "flood", P.x-14, groundY+P.y-84, 30, { color:"#7fc4e8", halo:3, haloColor:"#10222f" });
+        if(DG) DG.draw(ctx, "flood", P.x-14, groundY+P.y-84, 30, { color:"#7fc4e8", halo:3, haloColor:"#10222f" });
       }
     }
   }
@@ -1479,7 +1481,7 @@ function render(dt){
     var k = p.t/p.life, sc = k < 0.18 ? 0.5 + (k/0.18)*0.62 : 1.12 - k*0.12;
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(sc, sc);
     ctx.globalAlpha = k > 0.7 ? 1-(k-0.7)/0.3 : 1;
-    if(p.glyph && window.DawnGlyph) DawnGlyph.draw(ctx, p.glyph, -p.size*0.62, -p.size*0.34, p.size*1.1, { color:p.color, halo:2.5, haloColor:"#171310" });
+    if(p.glyph && DG) DG.draw(ctx, p.glyph, -p.size*0.62, -p.size*0.34, p.size*1.1, { color:p.color, halo:2.5, haloColor:"#171310" });
     if(p.text){
       ctx.font = "900 " + p.size + "px 'SF Mono',ui-monospace,Menlo,monospace";
       ctx.lineWidth = 5; ctx.strokeStyle = "#171310"; ctx.strokeText(p.text, 0, 0);

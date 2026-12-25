@@ -5,7 +5,7 @@
 //   (ii)  every glyph control keeps its word as the accessible name, and every glyph comes from the ONE shared lib
 //   (iii) one HUD bar of <= 90px, nothing overlaps or leaves it at 5-digit distances, field >= 70% of the screen
 //   (iv)  the words are not lost: the 玩法 tab prints rules, controls, legend, price note; it scrolls, also mid-run
-//   (v)   shared glyph lib down = the words come back; never a blank button, never a page error
+//   (v)   shared glyph lib down, or an older cached copy without our ids = the words come back; never a blank button, never a page error
 //   (vi)  impact pops print the number the sim applied
 //
 //   node tests/icon-law.test.mjs          local (static server on the repo)
@@ -35,11 +35,13 @@ if (!LIVE) {
   base = `http://127.0.0.1:${server.address().port}/`;
 }
 const browser = await chromium.launch();
-async function open({ noGlyphs = false } = {}) {
+const LIB = await (await fetch(GLYPH_URL + "?v=test", { cache: "no-store" })).text();
+async function open({ lib = "live" } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage(), errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  if (noGlyphs) await page.route(GLYPH_URL, (r) => r.fulfill({ status: 404, body: "" }));
+  if (lib === "down") await page.route(GLYPH_URL + "*", (r) => r.fulfill({ status: 404, body: "" }));
+  if (lib === "old") await page.route(GLYPH_URL + "*", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: LIB.replace(/^    stamina: \{/m, "    staminaGone: {") }));
   await page.addInitScript(() => {
     window.__cv = new Set();
     for (const k of ["fillText", "strokeText"]) { const o = CanvasRenderingContext2D.prototype[k]; CanvasRenderingContext2D.prototype[k] = function (t, ...r) { __cv.add(String(t)); return o.call(this, t, ...r); }; }
@@ -120,13 +122,16 @@ try {
   check("no page errors", errors.length === 0, errors.join(" | "));
   await ctx.close();
 
-  console.log("\n[shared glyph lib down]");
-  ({ ctx, page, errors } = await open({ noGlyphs: true }));
-  const blank = await page.evaluate(() => [...document.querySelectorAll("#wrap button:not(#btnLock), #wrap [role=button]")].filter((b) => !b.textContent.trim()).map((b) => b.id || b.className));
-  check("(v) every button falls back to its word", blank.length === 0 && await page.evaluate(() => btnStart.textContent === "起跑"), J(blank));
-  await page.click("#btnStart"); await page.waitForTimeout(400); await page.evaluate(allPops);
-  check("(v) the game still runs, no page error", await page.evaluate(() => state === "run") && errors.length === 0, errors.join(" | "));
-  await ctx.close();
+  check("(v) the old-lib fixture really lacks an id the game needs", /^    stamina: \{/m.test(LIB));
+  for (const lib of ["down", "old"]) {
+    console.log(`\n[shared glyph lib ${lib}]`);
+    ({ ctx, page, errors } = await open({ lib }));
+    const blank = await page.evaluate(() => [...document.querySelectorAll("#wrap button:not(#btnLock), #wrap [role=button]")].filter((b) => !b.textContent.trim()).map((b) => b.id || b.className));
+    check(`(v) lib ${lib}: every button falls back to its word`, blank.length === 0 && await page.evaluate(() => btnStart.textContent === "起跑"), J(blank));
+    await page.click("#btnStart"); await page.waitForTimeout(400); await page.evaluate(allPops);
+    check(`(v) lib ${lib}: the game still runs, no page error`, await page.evaluate(() => state === "run") && errors.length === 0, errors.join(" | "));
+    await ctx.close();
+  }
 } finally { await browser.close(); if (server) server.close(); }
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
