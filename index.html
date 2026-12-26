@@ -55,13 +55,46 @@
       .pill.warn{ border-color:var(--danger); animation:warnblink .5s steps(2) infinite; }
       @keyframes warnblink{ 50%{ background:rgba(120,32,10,.85);} }
       #hud .spacer{ flex:1; }
-      .hbtn{
-        pointer-events:auto; cursor:pointer; border:1px solid var(--bronze);
-        background:rgba(23,18,13,.82); color:var(--ink);
+      /* ---------- buttons: the one source (canon conv-676) ----------
+         .btn = the bronze HUD button; add one colour (-gold -dim -jade -alert) and one shape (-bar -field -square -seg -round -wide -price).
+         Never paint a button anywhere else; a view may only place one. Guard: tests/buttons.test.mjs */
+      .btn{
+        cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
+        border:1px solid var(--bronze); border-radius:3px; background:rgba(23,18,13,.82); color:var(--ink);
         font-family:var(--serif); font-size:13px; letter-spacing:.1em;
-        border-radius:3px; min-width:44px; min-height:36px; padding:4px 10px;
       }
-      .hbtn:active{ background:var(--bronze); color:#171310; }
+      .btn:active{ background:var(--bronze); color:#171310; }
+      .btn-gold{ border:0; background:linear-gradient(180deg,#d9a75a,#a97c3f); color:#1d1509; box-shadow:0 3px 0 #5f421c; }
+      .btn-gold:active{ background:linear-gradient(180deg,#d9a75a,#a97c3f); color:#1d1509; transform:translateY(2px); box-shadow:0 1px 0 #5f421c; }
+      .btn-dim, .btn-dim:active{ background:linear-gradient(180deg,#6b5a41,#4a3d2b); color:var(--paper); }
+      .btn-jade{ border-color:var(--jade); }
+      .btn-jade[aria-pressed=true]{ background:var(--gold); border-color:var(--gold); color:#171310; }
+      .btn-alert{ border:0; border-top:1px solid var(--danger); border-radius:0; background:rgba(23,18,13,.94); color:var(--danger); font-size:14px; letter-spacing:.06em; }
+      /* -bar and -round sit in layers that let taps through, so they switch taps back on; .btn itself must not (a leaving overlay is dead to taps) */
+      /* HUD icon: no box, the glyph is the sign (design lint T35) */
+      .btn-bar{ pointer-events:auto; flex:none; width:44px; min-width:44px; min-height:44px; padding:0; border:0; background:none; font-size:18px; }
+      .btn-bar:focus-visible{ outline:2px solid var(--gold); outline-offset:-3px; }
+      .btn-field{ min-width:88px; min-height:44px; padding:4px 10px; gap:6px; }
+      .btn-square{ min-width:44px; min-height:44px; padding:4px; color:var(--ink-dim); font-size:17px; letter-spacing:normal; }
+      /* one segment of .diffseg */
+      .btn-seg{ gap:1px; min-width:72px; min-height:48px; padding:6px 8px; border:0; border-left:1px solid rgba(169,124,63,.55); border-radius:0;
+        color:var(--ink-dim); font-size:14px; touch-action:manipulation; }
+      .btn-seg:first-child{ border-left:0; }
+      .btn-seg[aria-checked=true]{ background:var(--bronze); color:#171310; font-weight:900; }
+      .btn-seg[data-diff=inferno][aria-checked=true]{ background:var(--danger); color:var(--paper); }
+      .btn-seg:focus-visible{ outline:2px solid var(--gold); outline-offset:-2px; }
+      /* thumb control in a run */
+      .btn-round{
+        pointer-events:auto; user-select:none; width:76px; height:76px; flex-direction:column; gap:1px; text-align:center;
+        border-width:2px; border-radius:50%; background:rgba(23,18,13,.72); color:var(--paper); font-size:16px; letter-spacing:normal;
+        box-shadow:0 3px 0 rgba(0,0,0,.5), inset 0 0 0 2px rgba(0,0,0,.4);
+      }
+      .btn-round .dg{ width:36px; height:36px; }
+      .btn-round:active, .btn-round.pressed{ background:var(--bronze); color:#171310; transform:translateY(2px); }
+      .btn-wide{ display:inline-block; width:100%; max-width:420px; padding:12px 10px; font-size:21px; font-weight:900; letter-spacing:.3em; box-shadow:0 4px 0 #5f421c, 0 8px 22px rgba(0,0,0,.55); }
+      .btn-wide .dg{ width:32px; height:32px; margin:0 auto; }
+      .btn-wide:active{ transform:translateY(3px); }
+      .btn-price{ flex:none; min-width:58px; min-height:44px; padding:6px; font-family:var(--mono); font-size:14px; font-weight:700; letter-spacing:normal; }
       /* meters row */
       #meters{
         position:absolute; top:calc(52px + env(safe-area-inset-top)); left:10px; right:10px; z-index:5;
@@ -89,13 +122,6 @@
       .diffbar{ display:flex; align-items:center; justify-content:center; gap:8px; margin:0 0 10px; flex-wrap:wrap; }
       .diffseg{ display:inline-flex; border:1px solid var(--bronze); border-radius:3px; overflow:hidden;
         box-shadow:inset 0 0 0 1px rgba(0,0,0,.55), 0 2px 0 rgba(0,0,0,.4); }
-      .diffopt{ display:inline-flex; align-items:center; justify-content:center; gap:1px; min-height:48px; min-width:72px; padding:6px 8px; border:0; border-left:1px solid rgba(169,124,63,.55);
-        background:rgba(23,18,13,.82); color:var(--ink-dim); font-family:var(--serif); font-size:14px; letter-spacing:.1em;
-        cursor:pointer; touch-action:manipulation; }
-      .diffopt:first-child{ border-left:0; }
-      .diffopt[aria-checked=true]{ background:var(--bronze); color:#171310; font-weight:900; }
-      .diffopt[data-diff=inferno][aria-checked=true]{ background:var(--danger); color:var(--paper); }
-      .diffopt:focus-visible{ outline:2px solid var(--gold); outline-offset:-2px; }
       /* ---------- focus lock (shared Dawn component, skinned to the bronze HUD) ---------- */
       #wrap > .dawn-lock-toggle{ position:absolute; z-index:12; top:calc(6px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right));
         pointer-events:auto; border-radius:3px; border-color:var(--bronze); background:rgba(23,18,13,.82); color:var(--ink);
@@ -110,20 +136,8 @@
         padding:0 14px calc(12px + env(safe-area-inset-bottom));
         display:flex; justify-content:space-between; align-items:flex-end; pointer-events:none;
       }
-      .tbtn{
-        pointer-events:auto; cursor:pointer; user-select:none;
-        width:76px; height:76px; border-radius:50%;
-        border:2px solid var(--bronze); background:rgba(23,18,13,.72);
-        color:var(--paper); font-family:var(--serif); text-align:center;
-        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
-        box-shadow:0 3px 0 rgba(0,0,0,.5), inset 0 0 0 2px rgba(0,0,0,.4);
-      }
-      .tbtn .dg{ width:36px; height:36px; }
-      .tbtn:active,.tbtn.pressed{ background:var(--bronze); transform:translateY(2px); }
-      .tbtn:active,.tbtn.pressed{ color:#171310; }
       /* stamina refill: between DASH and JUMP, only while the player owns one */
       #btnUseStam{ pointer-events:auto; cursor:pointer; min-width:64px; min-height:48px; justify-content:center; font-size:15px; border-color:var(--jade); }
-      #btnDash{ border-color:var(--jade); }
       /* ---------- overlays ---------- */
       .overlay{
         position:absolute; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
@@ -156,17 +170,8 @@
       }
       .rule b{ font-family:var(--mono); color:var(--gold); font-variant-numeric:tabular-nums; }
       .rule .jp{ color:var(--jade-hi); font-weight:700; }
-      .bigbtn{
-        cursor:pointer; display:inline-block; border:none; width:100%; max-width:420px;
-        background:linear-gradient(180deg,#d9a75a,#a97c3f); color:#1d1509;
-        font-family:var(--serif); font-weight:900; font-size:21px; letter-spacing:.3em;
-        padding:12px 10px; border-radius:3px;
-        box-shadow:0 4px 0 #5f421c, 0 8px 22px rgba(0,0,0,.55);
-      }
-      .bigbtn .dg{ width:32px; height:32px; margin:0 auto; }
-      .bigbtn:active{ transform:translateY(3px); box-shadow:0 1px 0 #5f421c; }
       .btnrow{ display:flex; gap:10px; margin-top:14px; }
-      .btnrow .bigbtn{ flex:2; } .btnrow .bigbtn.dim{ flex:1; background:linear-gradient(180deg,#6b5a41,#4a3d2b); color:var(--paper); }
+      .btnrow .btn{ flex:2; } .btnrow .btn-dim{ flex:1; }
       /* detail behind one tap: why the run ended */
       .why summary{ cursor:pointer; display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; list-style:none; color:var(--ink-dim); font-size:18px; }
       .why summary::-webkit-details-marker{ display:none; }
@@ -202,7 +207,7 @@
       /* title screen: nothing stands still — staggered rise-in */
       #ovStart h1.title{ animation:titleIn .9s .12s cubic-bezier(.2,1.3,.3,1) both; }
       #ovStart .diffbar{ animation:fadeUp .6s .3s both; }
-      #ovStart .bigbtn{ animation:fadeUp .6s .66s both; }
+      #btnStart{ animation:fadeUp .6s .66s both; }
       @keyframes fadeUp{ from{ opacity:0; transform:translateY(14px); } }
       @keyframes titleIn{ from{ opacity:0; transform:scale(1.25); letter-spacing:.5em; text-shadow:0 0 42px rgba(232,194,104,.9); } }
       /* settlement ceremony: rows pop in one by one, the record glows last */
@@ -218,7 +223,7 @@
       @media (prefers-reduced-motion: reduce){
         .pill.warn{ animation:none; }
         .newrec.show{ animation:none; }
-        .overlay:not(.hidden) .plaque, #ovStart h1.title, #ovStart .diffbar, #ovStart .bigbtn{ animation:none; }
+        .overlay:not(.hidden) .plaque, #ovStart h1.title, #ovStart .diffbar, #btnStart{ animation:none; }
         .meter.close .track{ animation:none; }
         #ovOver .statgrid .pill{ transition:none; }
       }
@@ -227,9 +232,6 @@
       /* one slim bar (design lint T35): glyph + number, no boxes; best / sound join when there is room and always live in the tabs */
       .dgc-header #hud{ flex-wrap:nowrap; align-items:center; gap:10px; height:48px; padding:0 calc(60px + env(safe-area-inset-right)) 0 10px; overflow:hidden; }
       #hud .pill{ background:none; border:0; box-shadow:none; padding:0; min-height:0; gap:4px; font-size:12px; letter-spacing:0; }
-      #hud .hbtn{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:44px; min-height:44px; padding:0; border:0; background:none; font-size:18px; }
-      #hud .hbtn:active{ background:var(--bronze); }
-      #hud .hbtn:focus-visible{ outline:2px solid var(--gold); outline-offset:-3px; }
       @media (max-width:379px){ #hud{ gap:8px; } #hud #btnSound, #hud .unit{ display:none; } }
       @media (max-width:479px){ #hud .pill.sun{ display:none; } }
       #wrap.has-chrome #meters{ top:calc(var(--dgc-top, 52px) + 8px); }
@@ -237,15 +239,13 @@
       #wrap.has-chrome .overlay{ padding:calc(var(--dgc-top, 0px) + 10px) 18px calc(var(--dgc-bottom, 0px) + 10px); }
       .dgc-tab{ font-size:15px; } .dgc-tab .dg{ width:24px; height:24px; margin:0 auto; }
       .dgc-tab:active{ background:rgba(169,124,63,.22); }
-      #chromeMissing{ position:absolute; left:0; right:0; bottom:0; z-index:11; min-height:52px; border:0; border-top:1px solid var(--danger);
-        background:rgba(23,18,13,.94); color:var(--danger); font-family:var(--serif); font-size:14px; letter-spacing:.06em; cursor:pointer; }
+      #chromeMissing{ position:absolute; left:0; right:0; bottom:0; z-index:11; min-height:52px; }
       /* tab panels (紀錄 / 設定): same plaque, no new visual language */
       h2.ptitle{ margin:2px 0 12px; font-size:30px; font-weight:900; letter-spacing:.12em; color:var(--paper); text-shadow:0 3px 0 #6d4c1e, 0 6px 18px rgba(0,0,0,.7); }
       .panel[hidden]{ display:none; }
       #wrap.panel-open .overlay:not(#ovPanel){ visibility:hidden; } /* one plaque at a time; the one underneath returns with 逐日 */
       .setrow{ display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:320px; margin:0 auto 10px;
         padding:8px 12px; background:rgba(0,0,0,.32); border:1px solid rgba(169,124,63,.55); border-radius:3px; font-size:14px; letter-spacing:.1em; }
-      .setrow .hbtn{ min-height:44px; min-width:88px; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
       .setrow > .gi{ gap:8px; color:var(--ink); }
       /* ---------- starter pack (compact card, start screen only) ---------- */
       .starter-card{
@@ -255,22 +255,11 @@
       .starter-card > .gi{ font-size:20px; color:var(--gold); }
       .sp-items{ flex:1; display:flex; flex-wrap:wrap; gap:4px 7px; font-family:var(--mono); font-size:12px; color:var(--paper); }
       .sp-items > span{ display:inline-flex; align-items:center; gap:3px; }
-      .starter-card .sp-buy{
-        cursor:pointer; flex:none; min-width:58px; min-height:44px; border:none; border-radius:3px;
-        background:linear-gradient(180deg,#d9a75a,#a97c3f); color:#1d1509;
-        font-family:var(--mono); font-weight:700; font-size:14px; padding:6px; box-shadow:0 3px 0 #5f421c;
-      }
-      .starter-card .sp-buy:active{ transform:translateY(2px); box-shadow:0 1px 0 #5f421c; }
       .invbar{
         max-width:420px; margin:0 auto 10px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-items:center;
         font-size:12.5px;
       }
       .invbar .pill{ font-size:12.5px; }
-      .invbar .mini{
-        cursor:pointer; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--jade); background:rgba(23,18,13,.82); color:var(--ink-dim);
-        font-size:17px; border-radius:3px; min-width:44px; min-height:44px; padding:4px;
-      }
-      .invbar .mini[aria-pressed=true]{ background:var(--gold); border-color:var(--gold); color:#171310; }
       #btnUseStam[hidden], #btnEquipSkin[hidden]{ display:none !important; }
       /* short viewports: compact the plaque so every overlay fits one screen */
       @media (max-height:640px){
@@ -278,7 +267,7 @@
         h1.title{ font-size:32px; margin:2px 0 8px; }
             .rules{ gap:4px; margin-bottom:8px; }
         .rule{ padding:5px 8px; font-size:12px; }
-        .bigbtn{ padding:10px; font-size:18px; }
+        .btn-wide{ padding:10px; font-size:18px; }
         .statgrid{ margin:6px 0 8px; }
       }
     </style>
@@ -309,8 +298,8 @@
         <span class="pill jade"><span class="gi" data-g="jade" data-ia="shard"></span><span class="val" id="hShard">0</span></span>
         <span class="pill sun"><span class="gi" data-g="trophy" data-ia="best"></span><span class="val" id="hBest">0 m</span></span>
         <span class="spacer"></span>
-        <button class="hbtn" id="btnPause" type="button" data-g="pause" data-ia="pause"></button>
-        <button class="hbtn sndBtn" id="btnSound" type="button"></button>
+        <button class="btn btn-bar" id="btnPause" type="button" data-g="pause" data-ia="pause"></button>
+        <button class="btn btn-bar sndBtn" id="btnSound" type="button"></button>
       </div>
 
       <div id="meters">
@@ -329,9 +318,9 @@
       </div>
 
       <div id="touch">
-        <div class="tbtn" id="btnDash" role="button" data-g="dash" data-ia="dashb"></div>
+        <div class="btn btn-round btn-jade" id="btnDash" role="button" data-g="dash" data-ia="dashb"></div>
         <button class="pill jade" id="btnUseStam" type="button" data-ia="stamItem" hidden><span class="gi" data-g="stamina-up"></span><span class="val" id="hStamCount">×0</span></button>
-        <div class="tbtn" id="btnJump" role="button" data-g="act-jump" data-ia="jumpb"></div>
+        <div class="btn btn-round" id="btnJump" role="button" data-g="act-jump" data-ia="jumpb"></div>
       </div>
 
       <!-- START -->
@@ -340,22 +329,22 @@
           <h1 class="title">逐日</h1>
           <div class="diffbar" id="diffBar">
             <div class="diffseg" role="radiogroup" data-ia="diffLab">
-              <button class="diffopt" type="button" role="radio" data-diff="normal" aria-checked="true" data-g="sun" data-gn="1" data-ia="diffNormal"></button>
-              <button class="diffopt" type="button" role="radio" data-diff="hard" aria-checked="false" data-g="sun" data-gn="2" data-ia="diffHard"></button>
-              <button class="diffopt" type="button" role="radio" data-diff="inferno" aria-checked="false" data-g="sun" data-gn="3" data-ia="diffInferno"></button>
+              <button class="btn btn-seg" type="button" role="radio" data-diff="normal" aria-checked="true" data-g="sun" data-gn="1" data-ia="diffNormal"></button>
+              <button class="btn btn-seg" type="button" role="radio" data-diff="hard" aria-checked="false" data-g="sun" data-gn="2" data-ia="diffHard"></button>
+              <button class="btn btn-seg" type="button" role="radio" data-diff="inferno" aria-checked="false" data-g="sun" data-gn="3" data-ia="diffInferno"></button>
             </div>
           </div>
           <div class="starter-card" id="starterCard">
             <span class="gi" data-g="gift" data-ia="starterTitle"></span>
             <span class="sp-items"><span><span class="gi jade" data-g="jade" data-ia="itemShard"></span>×150</span><span><span class="gi" data-g="stamina-up" data-ia="stamItem"></span>×3</span><span><span class="gi" data-g="skin" data-ia="itemSkin"></span>×1</span></span>
-            <button class="sp-buy" id="btnBuyStarter" type="button" data-pack-buy data-ia="starterBuy" data-ia-more=" US$0.99">$0.99</button>
+            <button class="btn btn-gold btn-price" id="btnBuyStarter" type="button" data-pack-buy data-ia="starterBuy" data-ia-more=" US$0.99">$0.99</button>
           </div>
           <div class="invbar" id="invBar">
             <span class="pill jade"><span class="gi" data-g="jade" data-ia="walletShard"></span><span class="val" id="invShardBal">0</span></span>
             <span class="pill"><span class="gi" data-g="stamina-up" data-ia="stamItem"></span><span class="val" id="invStamCount">×0</span></span>
-            <button class="mini" id="btnEquipSkin" type="button" data-g="skin" data-ia="skinEquip" hidden></button>
+            <button class="btn btn-jade btn-square" id="btnEquipSkin" type="button" data-g="skin" data-ia="skinEquip" hidden></button>
           </div>
-          <button class="bigbtn" id="btnStart" type="button" data-g="play" data-ia="start"></button>
+          <button class="btn btn-gold btn-wide" id="btnStart" type="button" data-g="play" data-ia="start"></button>
         </div>
       </div>
 
@@ -371,7 +360,7 @@
             <span class="pill sun"><span class="gi" data-g="trophy" data-ia="best"></span><span class="val" id="oBest">0 m</span></span>
           </div>
           <details class="why" id="overWhy"><summary data-g="info" data-ia="why"></summary><div class="deathline" id="overKicker"></div><p class="deathline" id="deathLine"></p></details>
-          <button class="bigbtn" id="btnAgain" type="button" data-g="retry" data-ia="again"></button>
+          <button class="btn btn-gold btn-wide" id="btnAgain" type="button" data-g="retry" data-ia="again"></button>
         </div>
       </div>
 
@@ -381,8 +370,8 @@
           <h1 class="title" style="font-size:34px" data-i="paused">喘一口氣</h1>
           <div class="statgrid" id="pauseLine" role="group"></div>
           <div class="btnrow">
-            <button class="bigbtn dim" id="btnQuit" type="button" data-g="home" data-ia="quit"></button>
-            <button class="bigbtn" id="btnResume" type="button" data-g="play" data-ia="resume"></button>
+            <button class="btn btn-gold btn-dim btn-wide" id="btnQuit" type="button" data-g="home" data-ia="quit"></button>
+            <button class="btn btn-gold btn-wide" id="btnResume" type="button" data-g="play" data-ia="resume"></button>
           </div>
         </div>
       </div>
@@ -420,8 +409,8 @@
           </section>
           <section class="panel" id="pSettings" hidden>
             <h2 class="ptitle" data-i="setTitle">設定</h2>
-            <div class="setrow"><span class="gi"><span data-g="language"></span><span data-i="langlab">語言</span></span><button class="hbtn langBtn" type="button">EN</button></div>
-            <div class="setrow"><span data-i="soundLab">聲音</span><button class="hbtn sndBtn" id="btnSound2" type="button"></button></div>
+            <div class="setrow"><span class="gi"><span data-g="language"></span><span data-i="langlab">語言</span></span><button class="btn btn-field langBtn" type="button">EN</button></div>
+            <div class="setrow"><span data-i="soundLab">聲音</span><button class="btn btn-field sndBtn" id="btnSound2" type="button"></button></div>
           </section>
         </div>
       </div>
@@ -1514,7 +1503,7 @@ function drawRange(off, base, amp, col, seed){
 var tsX = 0, tsY = 0, tsT = 0, tsOnControl = false;
 document.addEventListener("touchstart", function(e){
   var t = e.changedTouches[0]; tsX = t.clientX; tsY = t.clientY; tsT = performance.now();
-  tsOnControl = !!(e.target && e.target.closest && e.target.closest(".tbtn, button, summary"));
+  tsOnControl = !!(e.target && e.target.closest && e.target.closest(".btn, button, summary"));
 }, { passive:true });
 document.addEventListener("touchend", function(e){
   if(state !== "run" || tsOnControl) return;   // taps on buttons are the buttons' own business
@@ -1593,7 +1582,7 @@ document.addEventListener("visibilitychange", function(){ if(document.hidden && 
 
 /* ---------- difficulty selector ---------- */
 function renderDifficulty(){
-  document.querySelectorAll(".diffopt").forEach(function(b){
+  document.querySelectorAll(".btn-seg").forEach(function(b){
     b.setAttribute("aria-checked", b.getAttribute("data-diff") === DIFF ? "true" : "false");
   });
 }
@@ -1605,7 +1594,7 @@ function setDifficulty(id){
   return true;
 }
 window.setDifficulty = setDifficulty;
-document.querySelectorAll(".diffopt").forEach(function(b){
+document.querySelectorAll(".btn-seg").forEach(function(b){
   b.addEventListener("click", function(){ setDifficulty(b.getAttribute("data-diff")); });
 });
 
@@ -1682,7 +1671,7 @@ if(window.DawnGameChrome){
 } else {
   /* never a silent half-shell: the shared chrome did not load — say so where the tabs belong; a tap reloads */
   var cmiss = document.createElement("button");
-  cmiss.type = "button"; cmiss.id = "chromeMissing"; cmiss.setAttribute("data-dgc-missing", "true");
+  cmiss.type = "button"; cmiss.className = "btn btn-alert"; cmiss.id = "chromeMissing"; cmiss.setAttribute("data-dgc-missing", "true");
   cmiss.onclick = function(){ location.reload(); };
   el("wrap").appendChild(cmiss);
   el("touch").style.bottom = "52px";

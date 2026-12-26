@@ -166,7 +166,7 @@ async function keyboardSuite() {
   check("keyboard: Enter in the redeem box does not also start a run", s.state === "ready", J(s));
 
   await page.reload(); await page.waitForFunction(() => !!document.getElementById("dawnRedeem"));
-  await page.locator('.diffopt[data-diff="hard"]').focus();
+  await page.locator('.btn-seg[data-diff="hard"]').focus();
   await page.keyboard.press("Enter");
   s = await page.evaluate(() => ({ state, diff: DIFF }));
   check("keyboard: Enter on a focused difficulty button picks it, starts no run", s.state === "ready" && s.diff === "hard", J(s));
@@ -202,7 +202,7 @@ async function storageSuite() {
   await ctx.close();
 
   ({ ctx, page, errors } = await open({ init: () => { localStorage.setItem("zhuri_difficulty", "nightmare"); localStorage.setItem("zhuri_lang", "xx"); } }));
-  s = await page.evaluate(() => ({ diff: DIFF, same: JSON.stringify(CFG) === JSON.stringify(CFG_BASE), known: LANGS.includes(LANG), checked: [...document.querySelectorAll('.diffopt[aria-checked="true"]')].map((b) => b.dataset.diff) }));
+  s = await page.evaluate(() => ({ diff: DIFF, same: JSON.stringify(CFG) === JSON.stringify(CFG_BASE), known: LANGS.includes(LANG), checked: [...document.querySelectorAll('.btn-seg[aria-checked="true"]')].map((b) => b.dataset.diff) }));
   check("storage: unknown saved difficulty / language fall back to valid ones", s.diff === "normal" && s.same && s.known && J(s.checked) === J(["normal"]), J(s));
   check("storage: no page errors on unknown saved values", errors.length === 0, errors.join(" | "));
   await ctx.close();

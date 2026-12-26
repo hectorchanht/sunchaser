@@ -159,17 +159,17 @@ async function difficultySuite() {
   const ORIGINAL = { baseSpeed: 250, speedPerM: 0.055, maxSpeed: 660, stamDrain: 2.1, shardStam: 4, crashStam: 25, crashSlowTime: 0.85, sunSpeed: 8.2, floodCrash: 150, floodDash: 190, floodDrift: 6 };
   check("(iv) default tier is 平路 = original numbers", Object.entries(ORIGINAL).every(([k, v]) => normal[k] === v), JSON.stringify(normal));
   await page.waitForTimeout(1400); // plaque entrance animation settles
-  const optH = await page.evaluate(() => [...document.querySelectorAll("#ovStart .diffopt")].map((o) => o.getBoundingClientRect().height));
+  const optH = await page.evaluate(() => [...document.querySelectorAll("#ovStart .btn-seg")].map((o) => o.getBoundingClientRect().height));
   check("(iv) selector on the start plaque, 3 tiers, >=44px", optH.length === 3 && optH.every((h) => h >= 44), JSON.stringify(optH));
   const plaqueNormal = await page.locator("#rulesBox").textContent();
 
-  await page.locator('.diffopt[data-diff="inferno"]').tap();
+  await page.locator('.btn-seg[data-diff="inferno"]').tap();
   const top = await page.evaluate(() => ({ ...window.SUNCHASER.CFG }));
   const NAMED = ["baseSpeed", "maxSpeed", "speedPerM", "stamDrain", "crashStam", "crashSlowTime", "sunSpeed", "floodCrash"];
   check("(iv) top tier changes every named number", NAMED.every((k) => top[k] !== normal[k]), NAMED.map((k) => `${k}:${normal[k]}->${top[k]}`).join(" "));
   check("(iv) top tier is harder on each axis", top.baseSpeed > normal.baseSpeed && top.maxSpeed > normal.maxSpeed && top.stamDrain > normal.stamDrain && top.crashStam > normal.crashStam && top.shardStam < normal.shardStam && top.floodCrash > normal.floodCrash && top.floodDrift < normal.floodDrift);
-  check("(iv) top tier named in the game's voice (十日並出)", (await page.locator('.diffopt[data-diff="inferno"]').getAttribute("aria-label")) === "十日並出");
-  check("(iv) radio state follows the pick", (await page.locator('.diffopt[data-diff="inferno"]').getAttribute("aria-checked")) === "true");
+  check("(iv) top tier named in the game's voice (十日並出)", (await page.locator('.btn-seg[data-diff="inferno"]').getAttribute("aria-label")) === "十日並出");
+  check("(iv) radio state follows the pick", (await page.locator('.btn-seg[data-diff="inferno"]').getAttribute("aria-checked")) === "true");
   const plaqueTop = await page.locator("#rulesBox").textContent();
   check("(iv) plaque prints the top-tier numbers", plaqueTop !== plaqueNormal && plaqueTop.includes("−" + top.stamDrain) && plaqueTop.includes("−" + top.crashStam) && plaqueTop.includes(top.sunSpeed + " m/s"), plaqueTop.replace(/\n/g, " | "));
 
@@ -191,7 +191,7 @@ async function difficultySuite() {
     const dir = join(ROOT, "tests", "screenshots"); mkdirSync(dir, { recursive: true });
     await page.waitForTimeout(1400);
     await page.screenshot({ path: join(dir, tag + "-390x844-start.png") });
-    await page.locator('.diffopt[data-diff="inferno"]').tap();
+    await page.locator('.btn-seg[data-diff="inferno"]').tap();
     await page.locator("#btnStart").tap();
     await page.waitForTimeout(900);
     await page.screenshot({ path: join(dir, tag + "-390x844-run-locked.png") });

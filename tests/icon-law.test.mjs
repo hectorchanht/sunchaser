@@ -105,7 +105,7 @@ try {
   const hud = await page.evaluate(() => {
     distM = 98765; shardsGot = 999; updateHUD();
     const R = (e) => e.getBoundingClientRect(), h = R(document.getElementById("dgcHeader"));
-    const kids = [...document.querySelectorAll("#hud > .pill, #hud > .hbtn, #btnLock")].map(R).filter((r) => r.width).sort((a, b) => a.left - b.left);
+    const kids = [...document.querySelectorAll("#hud > .pill, #hud > .btn, #btnLock")].map(R).filter((r) => r.width).sort((a, b) => a.left - b.left);
     let on = 0, n = 0; const st = document.createElement("style"); st.textContent = "#meters *,#touch *{pointer-events:auto!important}#flash{display:none}"; document.head.append(st);
     for (let x = 10; x < 320; x += 20) for (let y = 10; y < 640; y += 20) { n++; if (document.elementFromPoint(x, y).id === "game") on++; }
     return { bar: h.height, inside: kids.every((r) => r.left >= 0 && r.right <= 320), clear: kids.every((r, i) => !i || r.left >= kids[i - 1].right - 1), field: on / n, pause: R(document.getElementById("btnPause")).width };
