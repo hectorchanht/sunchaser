@@ -324,7 +324,7 @@
       </div>
 
       <!-- START -->
-      <div class="overlay" id="ovStart">
+      <div class="overlay" id="ovStart" data-must-answer="title screen: start the run">
         <div class="plaque">
           <h1 class="title">逐日</h1>
           <div class="diffbar" id="diffBar">
@@ -349,7 +349,7 @@
       </div>
 
       <!-- GAME OVER -->
-      <div class="overlay hidden" id="ovOver">
+      <div class="overlay hidden" id="ovOver" data-must-answer="result screen: start the next run">
         <div class="plaque">
           <h1 class="title" style="font-size:clamp(26px,7vw,44px)" id="overTitle">倒在逐日路上</h1>
           <div class="newrec" id="newRec" data-g="trophy" data-ia="newrec"></div>
@@ -1677,6 +1677,23 @@ if(window.DawnGameChrome){
   el("touch").style.bottom = "52px";
   console.error("Sun Chaser: shared Dawn Game Chrome did not load");
 }
+/* ---------- press outside a plaque = leave it (canon conv-679) ----------
+   One handler for every overlay the player may leave, through the function its own control uses. The press must
+   start and end on the shade: a drag across the plaque edge also sends its click to the shade, and is not one.
+   Title and result must be answered (data-must-answer in the markup), so they are not listed. */
+var OVERLAY_CLOSE = {
+  ovPause: togglePause,
+  ovPanel: function(){ var tab = el("dgcTab-" + PANEL); toRunTab(); if(tab) tab.focus({ preventScroll:true }); }
+};
+(function(){
+  var down = null, up = null;
+  document.addEventListener("pointerdown", function(e){ down = e.target; up = null; }, true);
+  document.addEventListener("pointerup", function(e){ up = e.target; }, true);
+  document.addEventListener("click", function(e){   // click, not pointerup: a resume before touchend would also jump
+    var id = e.target.id, outside = e.target === down && e.target === up; down = up = null;
+    if(outside && OVERLAY_CLOSE.hasOwnProperty(id)) OVERLAY_CLOSE[id]();
+  }, true);
+})();
 window.SUNCHASER.chrome = function(){ return CHROME; };
 window.SUNCHASER.panel = function(){ return PANEL; };
 
