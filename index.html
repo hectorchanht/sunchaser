@@ -1681,10 +1681,8 @@ if(window.DawnGameChrome){
    One handler for every overlay the player may leave, through the function its own control uses. The press must
    start and end on the shade: a drag across the plaque edge also sends its click to the shade, and is not one.
    Title and result must be answered (data-must-answer in the markup), so they are not listed. */
-var OVERLAY_CLOSE = {
-  ovPause: togglePause,
-  ovPanel: function(){ var tab = el("dgcTab-" + PANEL); toRunTab(); if(tab) tab.focus({ preventScroll:true }); }
-};
+function closePanel(){ var tab = el("dgcTab-" + PANEL); toRunTab(); if(tab) tab.focus({ preventScroll:true }); }
+var OVERLAY_CLOSE = { ovPause: togglePause, ovPanel: closePanel };
 (function(){
   var down = null, up = null;
   document.addEventListener("pointerdown", function(e){ down = e.target; up = null; }, true);
