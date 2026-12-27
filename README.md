@@ -1,16 +1,18 @@
 # Sun Chaser
 
-**JadeFall series (玉降系列)** — Sun Chaser is one entry in the JadeFall series (series name first, game name after: `JadeFall 系列 — 逐日 Sun Chaser`). Shared canon, core monsters/elements, art bible and pixel-fx live at series level, not in this repo.
+**[繁體中文](README.md) | [English](README.en.md)**
 
-Live site files for https://sunchaser.dawnstudio.app/ — this repo is the deploy source.
+**JadeFall 系列（玉降系列）** — Sun Chaser 是 JadeFall 系列其中一作（系列名在前，遊戲名在後：`JadeFall 系列 — 逐日 Sun Chaser`）。共用的 canon、核心怪物／元素、art bible 及 pixel-fx 均存放於系列層級，不在本 repo。
 
-**Pipeline (since 2026-11-30, G1):** Cloudflare Pages is git-connected to this repo; every push to `main` auto-deploys. To ship a new build: export the artifact, write the files into the local dist mirror, then push with
+https://sunchaser.dawnstudio.app/ 的線上網站檔案 — 本 repo 即 deploy 來源。
+
+**Pipeline（自 2026-11-30 起，G1）：** Cloudflare Pages 已透過 git 連接本 repo；每次 push 到 `main` 即自動 deploy。要發佈新 build：匯出 artifact，把檔案寫入本機 dist mirror，然後以下列指令 push
 
     ~/workspace/venvs/deploy/bin/python ~/workspace/game-sites/gh-push-dist.py sunchaser <dist-dir> "<message>"
 
-Do NOT direct-upload this project (pages-deploy-dir.py is rejected on git-connected projects).
-Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
+切勿直接上傳到此 project（git 連接的 project 會拒絕 pages-deploy-dir.py）。
+Baseline commit = 2026-11-30 線上網站的 snapshot，逐 byte 相同。
 
-**Icon law (2026-12-25, conv-1771):** start, run, pause and settlement show glyph + number only; the words are `aria-label`s there and are printed in the 玩法 / 紀錄 / 設定 tabs. Glyphs come from the shared [Dawn Glyph Lib](https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js): markup says `data-g="<glyph id>" data-ia="<string key>"`, `labelIcons()` fills both. A new glyph is added to that lib first, never drawn here. If the lib does not load, the words show instead. Test: `node tests/icon-law.test.mjs [--live]`.
+**Icon law（2026-12-25，conv-1771）：** 開始、遊玩、暫停及結算畫面只顯示 glyph + 數字；文字在該處為 `aria-label`，並印於「玩法」／「紀錄」／「設定」分頁。Glyph 取自共用的 [Dawn Glyph Lib](https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js)：markup 寫 `data-g="<glyph id>" data-ia="<string key>"`，由 `labelIcons()` 填入兩者。新 glyph 先加入該 lib，絕不在此自行繪製。若 lib 無法載入，則改為顯示文字。測試：`node tests/icon-law.test.mjs [--live]`。
 
-**Buttons (canon conv-676):** one source, the `.btn` block in `index.html`. `.btn` is the bronze HUD button; add one colour (`-gold`, `-dim`, `-jade`, `-alert`) and one shape (`-bar`, `-field`, `-square`, `-seg`, `-round`, `-wide`, `-price`). A view places a button, it never paints one. Test: `node tests/buttons.test.mjs [--live]`.
+**Buttons（canon conv-676）：** 單一來源，即 `index.html` 內的 `.btn` 區塊。`.btn` 為青銅色 HUD button；另加一種顏色（`-gold`、`-dim`、`-jade`、`-alert`）及一種形狀（`-bar`、`-field`、`-square`、`-seg`、`-round`、`-wide`、`-price`）。各畫面只安放 button，不另上色。測試：`node tests/buttons.test.mjs [--live]`。
