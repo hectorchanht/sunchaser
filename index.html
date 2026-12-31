@@ -10,15 +10,28 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>JadeFall 系列 — 逐日 Sun Chaser</title>
+    <script>try{var t=localStorage.getItem("dawn-theme");if(["dark","light"].indexOf(t)<0){t="dark";}var r=document.documentElement;r.setAttribute("data-theme",t);r.style.colorScheme=({"dark":"dark","light":"light"}[t]||"light");var m=document.querySelector('meta[name="theme-color"]');if(m){var col=({"dark":"#171310","light":"#f8f1e0"}[t]||{"dark":"#171310","light":"#f8f1e0"}["dark"]);if(col)m.setAttribute("content",col);}var fav=({}[t]);if(fav){var l=document.querySelector('link[rel="icon"]');if(l)l.href=fav;}}catch(e){}</script>
     <style>
       :root{
         color-scheme: dark;
         --basalt:#171310; --basalt2:#241c16; --bronze:#a97c3f; --bronze-hi:#d9a75a;
         --jade:#3fae7c; --jade-hi:#7fe0ae; --gold:#e8c268; --ink:#f3e9d2;
-        --ink-dim:#c9b894; --danger:#e4572e; --paper:#efe3c2;
+        --ink-dim:#c9b894; --danger:#e4572e; --ink-hi:#efe3c2;
+        --plain:rgba(23,18,13,.82); --well:rgba(0,0,0,.32); --edge:rgba(169,124,63,.55); --ring:rgba(0,0,0,.55); --on-gold:#171310; --on-danger:#efe3c2;
+        --plaque:linear-gradient(180deg,#2b2119,#1d1712); --rim:#100c09; --shade:rgba(0,0,0,.45); --title-shadow:0 3px 0 #6d4c1e, 0 6px 18px rgba(0,0,0,.7);
         --mono:"SF Mono","Cascadia Mono",ui-monospace,Menlo,Consolas,monospace;
         --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
       }
+      /* light theme: the plaques (start, result, pause, records, how to play, settings). The road, the HUD and the thumb keys are painted dark in both themes */
+      :root[data-theme="light"] .plaque{
+        --bronze:#8f6529; --jade:#1f7a53; --jade-hi:#1b6446; --gold:#74500a; --ink:#2b1f12;
+        --ink-dim:#64502f; --danger:#a63412; --ink-hi:#2b1f12;
+        --plain:#efe4c9; --well:#efe4c9; --edge:#c9ad7a; --ring:transparent; --on-gold:#fdf8ec; --on-danger:#fdf8ec;
+        --plaque:#f8f1e0; --rim:#d9c49a; --shade:transparent; --title-shadow:0 2px 0 #e3cf9f;
+        color:var(--ink);
+      }
+      #themeBtn{ min-width:88px; }
+      :root[data-theme="light"] #themeBtn .moon,:root:not([data-theme="light"]) #themeBtn .sun{display:none;}
       *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
       html,body{ height:100%; overflow:hidden; } /* one-screen law: the game never scrolls */
       body{
@@ -37,10 +50,10 @@
       .pill{
         pointer-events:auto;
         display:inline-flex; align-items:center; gap:6px;
-        background:rgba(23,18,13,.82); border:1px solid var(--bronze);
+        background:var(--plain); border:1px solid var(--bronze);
         border-radius:3px; padding:4px 10px 5px;
         font-family:var(--mono); font-size:13px; letter-spacing:.04em;
-        box-shadow:inset 0 0 0 1px rgba(0,0,0,.55), 0 2px 0 rgba(0,0,0,.4);
+        box-shadow:inset 0 0 0 1px var(--ring), 0 2px 0 rgba(0,0,0,.4);
         white-space:nowrap; min-height:32px;
       }
       .pill .lab{ font-family:var(--serif); font-size:11px; color:var(--ink-dim); letter-spacing:.14em; }
@@ -49,7 +62,7 @@
       .gi{ display:inline-flex; align-items:center; color:var(--ink-dim); }
       .jade > .gi, .gi.jade{ color:var(--jade-hi); } .sun > .gi, .gi.sun{ color:var(--gold); }
       .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-      .pill .val{ font-weight:700; color:var(--paper); font-variant-numeric:tabular-nums; }
+      .pill .val{ font-weight:700; color:var(--ink-hi); font-variant-numeric:tabular-nums; }
       .pill.jade .val{ color:var(--jade-hi); }
       .pill.sun .val{ color:var(--gold); }
       .pill.warn{ border-color:var(--danger); animation:warnblink .5s steps(2) infinite; }
@@ -60,15 +73,15 @@
          Never paint a button anywhere else; a view may only place one. Guard: tests/buttons.test.mjs */
       .btn{
         cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
-        border:1px solid var(--bronze); border-radius:3px; background:rgba(23,18,13,.82); color:var(--ink);
+        border:1px solid var(--bronze); border-radius:3px; background:var(--plain); color:var(--ink);
         font-family:var(--serif); font-size:13px; letter-spacing:.1em;
       }
       .btn:active{ background:var(--bronze); color:#171310; }
       .btn-gold{ border:0; background:linear-gradient(180deg,#d9a75a,#a97c3f); color:#1d1509; box-shadow:0 3px 0 #5f421c; }
       .btn-gold:active{ background:linear-gradient(180deg,#d9a75a,#a97c3f); color:#1d1509; transform:translateY(2px); box-shadow:0 1px 0 #5f421c; }
-      .btn-dim, .btn-dim:active{ background:linear-gradient(180deg,#6b5a41,#4a3d2b); color:var(--paper); }
+      .btn-dim, .btn-dim:active{ background:linear-gradient(180deg,#6b5a41,#4a3d2b); color:#efe3c2; }
       .btn-jade{ border-color:var(--jade); }
-      .btn-jade[aria-pressed=true]{ background:var(--gold); border-color:var(--gold); color:#171310; }
+      .btn-jade[aria-pressed=true]{ background:var(--gold); border-color:var(--gold); color:var(--on-gold); }
       .btn-alert{ border:0; border-top:1px solid var(--danger); border-radius:0; background:rgba(23,18,13,.94); color:var(--danger); font-size:14px; letter-spacing:.06em; }
       /* -bar and -round sit in layers that let taps through, so they switch taps back on; .btn itself must not (a leaving overlay is dead to taps) */
       /* HUD icon: no box, the glyph is the sign (design lint T35) */
@@ -77,16 +90,16 @@
       .btn-field{ min-width:88px; min-height:44px; padding:4px 10px; gap:6px; }
       .btn-square{ min-width:44px; min-height:44px; padding:4px; color:var(--ink-dim); font-size:17px; letter-spacing:normal; }
       /* one segment of .diffseg */
-      .btn-seg{ gap:1px; min-width:72px; min-height:48px; padding:6px 8px; border:0; border-left:1px solid rgba(169,124,63,.55); border-radius:0;
+      .btn-seg{ gap:1px; min-width:72px; min-height:48px; padding:6px 8px; border:0; border-left:1px solid var(--edge); border-radius:0;
         color:var(--ink-dim); font-size:14px; touch-action:manipulation; }
       .btn-seg:first-child{ border-left:0; }
       .btn-seg[aria-checked=true]{ background:var(--bronze); color:#171310; font-weight:900; }
-      .btn-seg[data-diff=inferno][aria-checked=true]{ background:var(--danger); color:var(--paper); }
+      .btn-seg[data-diff=inferno][aria-checked=true]{ background:var(--danger); color:var(--on-danger); }
       .btn-seg:focus-visible{ outline:2px solid var(--gold); outline-offset:-2px; }
       /* thumb control in a run */
       .btn-round{
         pointer-events:auto; user-select:none; width:76px; height:76px; flex-direction:column; gap:1px; text-align:center;
-        border-width:2px; border-radius:50%; background:rgba(23,18,13,.72); color:var(--paper); font-size:16px; letter-spacing:normal;
+        border-width:2px; border-radius:50%; background:rgba(23,18,13,.72); color:var(--ink-hi); font-size:16px; letter-spacing:normal;
         box-shadow:0 3px 0 rgba(0,0,0,.5), inset 0 0 0 2px rgba(0,0,0,.4);
       }
       .btn-round .dg{ width:36px; height:36px; }
@@ -106,8 +119,8 @@
         font-size:12px; color:var(--ink-dim); margin-bottom:3px;
         text-shadow:0 1px 2px #000;
       }
-      .meter .mlab .mval{ font-family:var(--mono); color:var(--paper); font-size:12px; font-variant-numeric:tabular-nums; }
-      .meter .gi{ color:var(--paper); font-size:13px; filter:drop-shadow(0 1px 1px #000); }
+      .meter .mlab .mval{ font-family:var(--mono); color:var(--ink-hi); font-size:12px; font-variant-numeric:tabular-nums; }
+      .meter .gi{ color:var(--ink-hi); font-size:13px; filter:drop-shadow(0 1px 1px #000); }
       .meter.close .mval, .meter.close .gi{ color:#7fc4e8; }
       .meter.close .track{ border-color:var(--danger); animation:warnblink .5s steps(2) infinite; }
       .track{
@@ -121,7 +134,7 @@
       /* ---------- difficulty selector (start plaque) ---------- */
       .diffbar{ display:flex; align-items:center; justify-content:center; gap:8px; margin:0 0 10px; flex-wrap:wrap; }
       .diffseg{ display:inline-flex; border:1px solid var(--bronze); border-radius:3px; overflow:hidden;
-        box-shadow:inset 0 0 0 1px rgba(0,0,0,.55), 0 2px 0 rgba(0,0,0,.4); }
+        box-shadow:inset 0 0 0 1px var(--ring), 0 2px 0 rgba(0,0,0,.4); }
       /* ---------- focus lock (shared Dawn component, skinned to the bronze HUD) ---------- */
       #wrap > .dawn-lock-toggle{ position:absolute; z-index:12; top:calc(6px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right));
         pointer-events:auto; border-radius:3px; border-color:var(--bronze); background:rgba(23,18,13,.82); color:var(--ink);
@@ -146,9 +159,9 @@
       .overlay.hidden{ display:none; }
       .plaque{
         max-width:520px; width:100%; max-height:100%; overflow:auto; touch-action:pan-y; overscroll-behavior:contain;
-        background:linear-gradient(180deg,#2b2119,#1d1712);
+        background:var(--plaque);
         border:2px solid var(--bronze); border-radius:4px;
-        box-shadow:0 0 0 4px #100c09, 0 14px 40px rgba(0,0,0,.6), inset 0 0 60px rgba(0,0,0,.45);
+        box-shadow:0 0 0 4px var(--rim), 0 14px 40px rgba(0,0,0,.6), inset 0 0 60px var(--shade);
         padding:22px 22px 18px; text-align:center; position:relative;
       }
       .plaque::before,.plaque::after{
@@ -158,14 +171,14 @@
       .plaque::after{ bottom:5px; right:5px; border-left:none; border-top:none; }
       h1.title{
         margin:6px 0 2px; font-size:clamp(38px,9vw,56px); font-weight:900; letter-spacing:.12em;
-        color:var(--paper); text-shadow:0 3px 0 #6d4c1e, 0 6px 18px rgba(0,0,0,.7); text-wrap:balance;
+        color:var(--ink-hi); text-shadow:var(--title-shadow); text-wrap:balance;
       }
       .rules{
         display:grid; grid-template-columns:1fr 1fr; gap:6px; text-align:left; margin:0 auto 14px; max-width:420px;
       }
       .rule .gi{ display:inline-flex; vertical-align:-.25em; margin-right:4px; color:var(--jade-hi); font-size:15px; }
       .rule{
-        background:rgba(0,0,0,.32); border:1px solid rgba(169,124,63,.55); border-radius:3px;
+        background:var(--well); border:1px solid var(--edge); border-radius:3px;
         padding:7px 10px; font-size:13px; line-height:1.45;
       }
       .rule b{ font-family:var(--mono); color:var(--gold); font-variant-numeric:tabular-nums; }
@@ -241,19 +254,19 @@
       .dgc-tab:active{ background:rgba(169,124,63,.22); }
       #chromeMissing{ position:absolute; left:0; right:0; bottom:0; z-index:11; min-height:52px; }
       /* tab panels (紀錄 / 設定): same plaque, no new visual language */
-      h2.ptitle{ margin:2px 0 12px; font-size:30px; font-weight:900; letter-spacing:.12em; color:var(--paper); text-shadow:0 3px 0 #6d4c1e, 0 6px 18px rgba(0,0,0,.7); }
+      h2.ptitle{ margin:2px 0 12px; font-size:30px; font-weight:900; letter-spacing:.12em; color:var(--ink-hi); text-shadow:var(--title-shadow); }
       .panel[hidden]{ display:none; }
       #wrap.panel-open .overlay:not(#ovPanel){ visibility:hidden; } /* one plaque at a time; the one underneath returns with 逐日 */
       .setrow{ display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:320px; margin:0 auto 10px;
-        padding:8px 12px; background:rgba(0,0,0,.32); border:1px solid rgba(169,124,63,.55); border-radius:3px; font-size:14px; letter-spacing:.1em; }
+        padding:8px 12px; background:var(--well); border:1px solid var(--edge); border-radius:3px; font-size:14px; letter-spacing:.1em; }
       .setrow > .gi{ gap:8px; color:var(--ink); }
       /* ---------- starter pack (compact card, start screen only) ---------- */
       .starter-card{
         max-width:420px; margin:0 auto 10px; display:flex; align-items:center; gap:7px;
-        background:rgba(0,0,0,.38); border:1px solid var(--gold); border-radius:3px; padding:6px 6px 6px 8px;
+        background:var(--well); border:1px solid var(--gold); border-radius:3px; padding:6px 6px 6px 8px;
       }
       .starter-card > .gi{ font-size:20px; color:var(--gold); }
-      .sp-items{ flex:1; display:flex; flex-wrap:wrap; gap:4px 7px; font-family:var(--mono); font-size:12px; color:var(--paper); }
+      .sp-items{ flex:1; display:flex; flex-wrap:wrap; gap:4px 7px; font-family:var(--mono); font-size:12px; color:var(--ink-hi); }
       .sp-items > span{ display:inline-flex; align-items:center; gap:3px; }
       .invbar{
         max-width:420px; margin:0 auto 10px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-items:center;
@@ -411,6 +424,7 @@
             <h2 class="ptitle" data-i="setTitle">設定</h2>
             <div class="setrow"><span class="gi"><span data-g="language"></span><span data-i="langlab">語言</span></span><button class="btn btn-field langBtn" type="button">EN</button></div>
             <div class="setrow"><span data-i="soundLab">聲音</span><button class="btn btn-field sndBtn" id="btnSound2" type="button"></button></div>
+            <div class="setrow"><span data-i="themeLab">外觀</span><button type="button" id="themeBtn" class="btn btn-field" role="switch" aria-checked="false" aria-label="淺色主題 · Light theme"><svg class="moon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg><svg class="sun" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div>
           </section>
         </div>
       </div>
@@ -516,7 +530,7 @@ var LANG_HTML = { zh:"zh-Hant", en:"en", ja:"ja", ko:"ko" };
 var LANG = "zh";
 try{ var savedLang = localStorage.getItem(LANG_KEY); if(savedLang && LANGS.indexOf(savedLang) >= 0) LANG = savedLang; }catch(e){}
 var T = {
-  zh: { tabRun:"逐日", why:"完結原因", tabRec:"紀錄", tabSet:"設定", recTitle:"逐日紀錄", setTitle:"設定", bestShards:"單局最多玉片", soundLab:"聲音", chromeMissing:"導覽列載入失敗 — 撳此重新載入", diffLab:"難度", diffNormal:"平路", diffHard:"烈日", diffInferno:"十日並出", lockOn:"已鎖定畫面 — 撳一下解鎖", lockOff:"未鎖定 — 撳一下鎖定畫面", dist:"距離", speed:"速度", shard:"玉片", best:"最佳", pause:"暫停", resume:"繼續跑",
+  zh: { tabRun:"逐日", why:"完結原因", tabRec:"紀錄", tabSet:"設定", recTitle:"逐日紀錄", setTitle:"設定", bestShards:"單局最多玉片", soundLab:"聲音", themeLab:"外觀", chromeMissing:"導覽列載入失敗 — 撳此重新載入", diffLab:"難度", diffNormal:"平路", diffHard:"烈日", diffInferno:"十日並出", lockOn:"已鎖定畫面 — 撳一下解鎖", lockOff:"未鎖定 — 撳一下鎖定畫面", dist:"距離", speed:"速度", shard:"玉片", best:"最佳", pause:"暫停", resume:"繼續跑",
         stam:"體力 STAMINA", sundist:"追日 SUN", flood:"洪水 FLOOD", suns:"追上太陽",
         tagline:"夸父逐日，至死不休。跑到追上太陽——或者俾身後嘅洪水同乾渴追上你。",
         start:"起跑", again:"再逐一次", paused:"喘一口氣", quit:"返起點",
@@ -542,7 +556,7 @@ var T = {
           ["速度", Math.round(CFG.baseSpeed/CFG.pxPerM*3.6)+"→"+Math.round(CFG.maxSpeed/CFG.pxPerM*3.6)+" km/h", " 起步 → 極速"],
           ["洪水", "身後追尾", " 慢落嚟就會俾佢咬住"]
         ]; } },
-  en: { tabRun:"Run", why:"Why the run ended", tabRec:"Records", tabSet:"Settings", recTitle:"Records", setTitle:"Settings", bestShards:"MOST JADE / RUN", soundLab:"Sound", chromeMissing:"Navigation failed to load — tap to reload", diffLab:"Difficulty", diffNormal:"Trail", diffHard:"Blaze", diffInferno:"Ten Suns", lockOn:"Screen locked — tap to unlock", lockOff:"Unlocked — tap to lock the screen", dist:"DIST", speed:"SPEED", shard:"JADE", best:"BEST", pause:"PAUSE", resume:"RESUME",
+  en: { tabRun:"Run", why:"Why the run ended", tabRec:"Records", tabSet:"Settings", recTitle:"Records", setTitle:"Settings", bestShards:"MOST JADE / RUN", soundLab:"Sound", themeLab:"Appearance", chromeMissing:"Navigation failed to load — tap to reload", diffLab:"Difficulty", diffNormal:"Trail", diffHard:"Blaze", diffInferno:"Ten Suns", lockOn:"Screen locked — tap to unlock", lockOff:"Unlocked — tap to lock the screen", dist:"DIST", speed:"SPEED", shard:"JADE", best:"BEST", pause:"PAUSE", resume:"RESUME",
         stam:"STAMINA", sundist:"SUN CHASE", flood:"FLOOD", suns:"SUNS CAUGHT",
         tagline:"Kuafu chases the sun and will not stop. Catch it — before thirst and the flood behind you catch you first.",
         start:"RUN", again:"CHASE AGAIN", paused:"Catch your breath", quit:"Back to start",
@@ -568,7 +582,7 @@ var T = {
           ["Speed", Math.round(CFG.baseSpeed/CFG.pxPerM*3.6)+"→"+Math.round(CFG.maxSpeed/CFG.pxPerM*3.6)+" km/h", " start → top"],
           ["The flood", "at your heels", " slow down and it bites"]
         ]; } },
-  ja: { tabRun:"走る", why:"終わった理由", tabRec:"記録", tabSet:"設定", recTitle:"記録", setTitle:"設定", bestShards:"1回の最多玉片", soundLab:"サウンド", chromeMissing:"ナビの読み込みに失敗 — タップで再読み込み", diffLab:"難易度", diffNormal:"平路", diffHard:"烈日", diffInferno:"十日並出", lockOn:"画面ロック中 — タップで解除", lockOff:"ロック解除中 — タップで画面をロック", dist:"距離", speed:"速度", shard:"玉片", best:"ベスト", pause:"一時停止", resume:"再開する",
+  ja: { tabRun:"走る", why:"終わった理由", tabRec:"記録", tabSet:"設定", recTitle:"記録", setTitle:"設定", bestShards:"1回の最多玉片", soundLab:"サウンド", themeLab:"外観", chromeMissing:"ナビの読み込みに失敗 — タップで再読み込み", diffLab:"難易度", diffNormal:"平路", diffHard:"烈日", diffInferno:"十日並出", lockOn:"画面ロック中 — タップで解除", lockOff:"ロック解除中 — タップで画面をロック", dist:"距離", speed:"速度", shard:"玉片", best:"ベスト", pause:"一時停止", resume:"再開する",
         stam:"体力 STAMINA", sundist:"追日 SUN", flood:"洪水 FLOOD", suns:"太陽を捕獲",
         tagline:"夸父は太陽を追い、死ぬまで止まらない。太陽を捕まえろ——渇きと背後の洪水に捕まる前に。",
         start:"スタート", again:"もう一度追う", paused:"一息つく", quit:"スタートへ戻る",
@@ -594,7 +608,7 @@ var T = {
           ["速度", Math.round(CFG.baseSpeed/CFG.pxPerM*3.6)+"→"+Math.round(CFG.maxSpeed/CFG.pxPerM*3.6)+" km/h", " スタート → 最高"],
           ["洪水", "背後から追尾", " 遅くなると咬みつかれる"]
         ]; } },
-  ko: { tabRun:"달리기", why:"끝난 이유", tabRec:"기록", tabSet:"설정", recTitle:"기록", setTitle:"설정", bestShards:"한 판 최다 옥편", soundLab:"사운드", chromeMissing:"내비게이션 로드 실패 — 탭하여 새로고침", diffLab:"난이도", diffNormal:"평지", diffHard:"땡볕", diffInferno:"열 개의 해", lockOn:"화면 잠김 — 탭하여 해제", lockOff:"잠금 해제됨 — 탭하여 화면 잠금", dist:"거리", speed:"속도", shard:"옥편", best:"최고 기록", pause:"일시정지", resume:"계속 달리기",
+  ko: { tabRun:"달리기", why:"끝난 이유", tabRec:"기록", tabSet:"설정", recTitle:"기록", setTitle:"설정", bestShards:"한 판 최다 옥편", soundLab:"사운드", themeLab:"화면 테마", chromeMissing:"내비게이션 로드 실패 — 탭하여 새로고침", diffLab:"난이도", diffNormal:"평지", diffHard:"땡볕", diffInferno:"열 개의 해", lockOn:"화면 잠김 — 탭하여 해제", lockOff:"잠금 해제됨 — 탭하여 화면 잠금", dist:"거리", speed:"속도", shard:"옥편", best:"최고 기록", pause:"일시정지", resume:"계속 달리기",
         stam:"체력 STAMINA", sundist:"추일 SUN", flood:"홍수 FLOOD", suns:"잡은 태양",
         tagline:"과부는 태양을 쫓아 죽을 때까지 멈추지 않는다. 태양을 잡아라 — 갈증과 뒤쫓는 홍수에게 잡히기 전에.",
         start:"출발", again:"다시 쫓기", paused:"숨을 고르다", quit:"처음으로",
@@ -1701,6 +1715,16 @@ updateStarterUI();
 updateHUD();
 </script>
   
+<!-- LIGHT / DARK: the shared @dawn-studio/theme, loaded by URL only. Dark opens first, a saved choice wins (first script in <head>).
+     The painted scene, the HUD and the play controls are dark in both themes; menus, settings and text panels follow the theme. -->
+<script type="module">
+import { applyTheme, nextTheme, parseTheme, readTheme } from "https://dawnstudio.app/lib/dawn-theme/v1/dawn-theme.js";
+const THEME = { colors: { dark: "#171310", light: "#f8f1e0" } }, btn = document.getElementById("themeBtn");
+const show = () => btn.setAttribute("aria-checked", String(readTheme(THEME) === "light"));
+btn.addEventListener("click", () => { applyTheme(nextTheme(readTheme(THEME)), THEME); show(); });
+addEventListener("storage", (e) => { if (e.key === "dawn-theme") { applyTheme(parseTheme(e.newValue), THEME); show(); } }); // another tab
+show();
+</script>
 <!-- DAWN TESTER UNLOCK (canon: TESTER UNLOCK CODE, DAWN222) -->
 <style>
 .dawn-redeem{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;min-width:0;margin:8px auto;padding:7px 9px;border:1px solid rgba(160,140,90,.45);border-radius:10px;background:rgba(20,18,12,.55);font-size:12px;line-height:1.35;box-sizing:border-box}
@@ -1710,6 +1734,11 @@ updateHUD();
 .dawn-redeem .dr-msg{flex:1 1 100%;min-width:0;word-break:break-word;opacity:.95}
 .dawn-redeem .dr-msg.ok{color:#9fe08a}.dawn-redeem .dr-msg.bad{color:#ff9d8a}
 .dawn-redeem .dr-state{opacity:.85;white-space:nowrap}
+/* light theme: the redeem box sits in a light panel */
+:root[data-theme="light"] .dawn-redeem{border-color:var(--edge);background:transparent}
+:root[data-theme="light"] .dawn-redeem input{border-color:var(--edge);background:var(--well)}
+:root[data-theme="light"] .dawn-redeem button{border-color:var(--edge);background:var(--well)}
+:root[data-theme="light"] .dawn-redeem .dr-msg.ok{color:#2c6b1c}:root[data-theme="light"] .dawn-redeem .dr-msg.bad{color:#9c2f18}
 </style>
 <script>
 (function(){

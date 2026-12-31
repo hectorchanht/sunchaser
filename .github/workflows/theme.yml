@@ -1,0 +1,16 @@
+# Both themes stay whole and readable (tests/theme.test.mjs): static, no network, no browser.
+name: theme
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  theme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tests/theme.test.mjs

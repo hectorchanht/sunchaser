@@ -126,7 +126,8 @@ try {
   for (const lib of ["down", "old"]) {
     console.log(`\n[shared glyph lib ${lib}]`);
     ({ ctx, page, errors } = await open({ lib }));
-    const blank = await page.evaluate(() => [...document.querySelectorAll("#wrap button:not(#btnLock), #wrap [role=button]")].filter((b) => !b.textContent.trim()).map((b) => b.id || b.className));
+    // the theme switch draws its sun and moon in the page itself, so no lib can blank it
+    const blank = await page.evaluate(() => [...document.querySelectorAll("#wrap button:not(#btnLock), #wrap [role=button]")].filter((b) => !b.textContent.trim() && !(b.id === "themeBtn" && b.querySelector("svg.sun path"))).map((b) => b.id || b.className));
     check(`(v) lib ${lib}: every button falls back to its word`, blank.length === 0 && await page.evaluate(() => btnStart.textContent === "起跑"), J(blank));
     await page.click("#btnStart"); await page.waitForTimeout(400); await page.evaluate(allPops);
     check(`(v) lib ${lib}: the game still runs, no page error`, await page.evaluate(() => state === "run") && errors.length === 0, errors.join(" | "));
