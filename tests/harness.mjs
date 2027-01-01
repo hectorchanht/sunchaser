@@ -37,14 +37,17 @@ export async function startSuite(knownBugs = []) {
   console.log("serving " + ROOT);
 
   // A phone-sized page on the game. `block`: which shared libs answer 404, all of them by default (the game shows its fallbacks).
-  async function openPage({ init = null, block = "https://dawnstudio.app/**", ...ctxOpts } = {}) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...ctxOpts });
+  // `ctx`: a second tab in that context. `path`: what to open, e.g. "?lang=en".
+  // `at`: an https origin the page believes it is on; every request to it is answered by this server, none leaves the machine.
+  async function openPage({ init = null, block = "https://dawnstudio.app/**", ctx: shared = null, path = "", at = null, ...ctxOpts } = {}) {
+    const ctx = shared || await browser.newContext({ viewport: { width: 390, height: 844 }, ...ctxOpts });
     if (init) await ctx.addInitScript(init);
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.route(block, (r) => r.fulfill({ status: 404, body: "" }));
-    await page.goto(base, { waitUntil: "load" });
+    if (at) await page.route(at + "/**", async (r) => r.fulfill({ response: await r.fetch({ url: base + r.request().url().slice(at.length + 1) }) }));
+    await page.goto((at ? at + "/" : base) + path, { waitUntil: "load" });
     return { ctx, page, errors };
   }
   // openPage with localStorage seeded exactly as `seed` (null = empty) before the game boots.

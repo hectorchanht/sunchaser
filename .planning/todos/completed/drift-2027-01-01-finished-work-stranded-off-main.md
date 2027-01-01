@@ -14,3 +14,7 @@ This sweep was dispatched as "never run" although one had been done three days e
 ## Suggested fix
 
 Bring in `da3702a` with its audit renamed and its setup imported from `tests/harness.mjs`, not pasted. Finish a loop cycle only when `git log origin/main..main` is empty. The commit that carries this audit brings the three local commits along.
+
+## Done
+
+2027-01-01: `da3702a` recovered as `tests/game-state.test.mjs` on the shared harness; its audit is summarised in `.planning/audits/coverage-2027-01-01.md`. Local `main` was level with `origin/main`.
