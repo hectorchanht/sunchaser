@@ -13,58 +13,11 @@
 //
 //   node tests/game-fairness.test.mjs                       serves this repo checkout
 //   SUNCHASER_ROOT=/path/to/site node tests/game-fairness.test.mjs
-import { chromium } from "playwright";
-import { createServer } from "node:http";
-import { readFileSync, existsSync } from "node:fs";
-import { join, dirname, extname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { startSuite } from "./harness.mjs";
 
-const ROOT = resolve(process.env.SUNCHASER_ROOT || join(dirname(fileURLToPath(import.meta.url)), ".."));
-
-const KNOWN_BUGS = new Set([]);
-
-let failed = 0, passed = 0, bugs = 0;
-function check(name, ok, detail = "") {
-  const known = KNOWN_BUGS.has(name);
-  if (ok) {
-    passed++;
-    console.log("  ok   " + name + (known ? "  (listed in KNOWN_BUGS but passes now — remove it)" : ""));
-  } else if (known) {
-    bugs++; console.log("  BUG  " + name + (detail ? " — " + detail : ""));
-  } else {
-    failed++; console.log("  FAIL " + name + (detail ? " — " + detail : ""));
-  }
-}
+const KNOWN_BUGS = [];
+const { check, openMounted: open, stop, report } = await startSuite(KNOWN_BUGS);
 const J = JSON.stringify;
-
-const types = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webmanifest": "application/manifest+json" };
-const server = createServer((req, res) => {
-  let p = decodeURIComponent(req.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
-  const f = join(ROOT, p);
-  if (!f.startsWith(ROOT) || !existsSync(f)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": types[extname(f)] || "application/octet-stream" }); res.end(readFileSync(f));
-}).listen(0);
-const base = `http://127.0.0.1:${server.address().port}/`;
-const browser = await chromium.launch();
-console.log("serving " + ROOT);
-
-async function open({ init = null, ...ctxOpts } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...ctxOpts });
-  if (init) await ctx.addInitScript(init);
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
-  // the shared Dawn libs have their own suites; without them the game shows its fallbacks
-  await page.route("https://dawnstudio.app/**", (r) => r.fulfill({ status: 404, body: "" }));
-  await page.goto(base, { waitUntil: "load" });
-  await page.waitForFunction(() => typeof update === "function" && !!document.getElementById("dawnRedeemInput"));
-  await page.evaluate(() => {
-    // a run nothing can end by itself while real time passes
-    window.__safeRun = () => { startRun(); OBS = []; SHARDS = []; spawnT = 1e9; };
-    window.__hidden = (id) => document.getElementById(id).classList.contains("hidden");
-  });
-  return { ctx, page, errors };
-}
 
 // stop the page's own loop, so only the test advances time
 async function halt(page) {
@@ -283,8 +236,6 @@ try {
   await panelSuite();
   await redeemSuite();
 } finally {
-  await browser.close();
-  server.close();
+  await stop();
 }
-console.log(`\n${passed} passed, ${failed} failed, ${bugs} known bug(s)`);
-process.exit(failed ? 1 : 0);
+report();

@@ -13,4 +13,4 @@ This sweep was dispatched as "never run" although one had been done three days e
 
 ## Suggested fix
 
-Bring in `da3702a` with its audit renamed and its harness imported from a shared helper, not pasted. Finish a loop cycle only when `git log origin/main..main` is empty. The commit that carries this audit brings the three local commits along.
+Bring in `da3702a` with its audit renamed and its setup imported from `tests/harness.mjs`, not pasted. Finish a loop cycle only when `git log origin/main..main` is empty. The commit that carries this audit brings the three local commits along.

@@ -13,4 +13,4 @@ The inline copy can fall behind the canonical module, or the script tag can be l
 
 ## Suggested fix
 
-Add one suite on the shared harness (see the harness todo): the language hop in and out, analytics equal to the canonical file, and no analytics start off the live host.
+Add one suite that imports `tests/harness.mjs`: the language hop in and out, analytics equal to the canonical file, and no analytics start off the live host.

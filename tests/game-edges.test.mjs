@@ -14,62 +14,25 @@
 //
 //   node tests/game-edges.test.mjs                       serves this repo checkout
 //   SUNCHASER_ROOT=/path/to/site node tests/game-edges.test.mjs
-import { chromium } from "playwright";
-import { createServer } from "node:http";
-import { readFileSync, existsSync } from "node:fs";
-import { join, dirname, extname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { startSuite } from "./harness.mjs";
 
-const ROOT = resolve(process.env.SUNCHASER_ROOT || join(dirname(fileURLToPath(import.meta.url)), ".."));
-const SHARED_URL = "https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js";
-
-const KNOWN_BUGS = new Set([
+const KNOWN_BUGS = [
   "touch: Dash button pressed <350 ms after a canvas tap does not also jump",
   "touch: Jump button after an earlier canvas touch to its left does not also dash",
-]);
-
-let failed = 0, passed = 0, bugs = 0;
-function check(name, ok, detail = "") {
-  const known = KNOWN_BUGS.has(name);
-  if (ok) {
-    passed++;
-    console.log("  ok   " + name + (known ? "  (listed in KNOWN_BUGS but passes now — remove it)" : ""));
-  } else if (known) {
-    bugs++; console.log("  BUG  " + name + (detail ? " — " + detail : ""));
-  } else {
-    failed++; console.log("  FAIL " + name + (detail ? " — " + detail : ""));
-  }
-}
-
-const types = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webmanifest": "application/manifest+json" };
-const server = createServer((req, res) => {
-  let p = decodeURIComponent(req.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
-  const f = join(ROOT, p);
-  if (!f.startsWith(ROOT) || !existsSync(f)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": types[extname(f)] || "application/octet-stream" }); res.end(readFileSync(f));
-}).listen(0);
-const base = `http://127.0.0.1:${server.address().port}/`;
-const browser = await chromium.launch();
+];
+const { check, openSeeded, stop, report } = await startSuite(KNOWN_BUGS);
 
 async function open(seed = null) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
-  await page.route(SHARED_URL, (r) => r.fulfill({ status: 404, body: "" }));
-  await page.goto(base, { waitUntil: "load" });
-  await page.evaluate((s) => { localStorage.clear(); if (s) for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, seed);
-  await page.reload({ waitUntil: "load" });
-  await page.waitForFunction(() => typeof update === "function" && typeof state === "string");
+  const o = await openSeeded(seed, { hasTouch: true });
   // helpers that live in the page
-  await page.evaluate(() => {
+  await o.page.evaluate(() => {
     window.__cleanRun = () => { startRun(); OBS = []; SHARDS = []; spawnT = 1e9; P.invuln = 0; P.crashT = 0; P.dashT = 0; P.dashCd = 0; P.y = 0; P.vy = 0; P.jumps = 0; P.stam = CFG.stamMax; };
     window.__touch = (type, target, x, y) => {
       const t = new Touch({ identifier: 1, target, clientX: x, clientY: y });
       target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === "touchend" ? [] : [t], changedTouches: [t] }));
     };
   });
-  return { ctx, page, errors };
+  return o;
 }
 
 async function grazeSuite() {
@@ -276,7 +239,6 @@ async function quitSuite() {
 }
 
 try {
-  console.log("serving " + ROOT);
   await grazeSuite();
   await autopauseSuite();
   await touchSuite();
@@ -284,8 +246,6 @@ try {
   await soakSuite();
   await quitSuite();
 } finally {
-  await browser.close();
-  server.close();
+  await stop();
 }
-console.log(`\n${passed} passed, ${failed} failed, ${bugs} known bug(s)`);
-process.exit(failed ? 1 : 0);
+report();
