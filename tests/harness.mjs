@@ -9,6 +9,18 @@ import { fileURLToPath } from "node:url";
 export const ROOT = resolve(process.env.SUNCHASER_ROOT || join(dirname(fileURLToPath(import.meta.url)), ".."));
 const FOCUS_LOCK_URL = "https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js";
 
+// Stop the page's own loop, so only the test advances time. Needs a page from openMounted; adds __obs() and __spy().
+export async function halt(page) {
+  // the frame already queued still runs once and asks for the next: wait for that, or it lands mid-test with an old clock
+  await page.evaluate(() => { window.requestAnimationFrame = () => { window.__halted = true; return 0; }; });
+  await page.waitForFunction(() => window.__halted, null, { polling: 20 });
+  await page.evaluate(() => {
+    const safe = window.__safeRun; window.__safeRun = () => { safe(); update(1e-6); };   // the first update places the runner
+    window.__obs = (kind, x, y) => ({ kind, x, y, w: kind === "bird" ? 52 : 60, h: kind === "bird" ? 34 : kind === "thorn" ? 42 : 38, hit: false, grazed: false, warned: 0, ph: 0 });
+    window.__spy = (name, fn) => { const real = ctx[name], got = []; ctx[name] = function (...a) { got.push({ a, fill: ctx.fillStyle }); return real.apply(ctx, a); }; try { fn(); } finally { delete ctx[name]; } return got; };
+  });
+}
+
 // Known bugs are asserted as the CORRECT behaviour: a listed name prints BUG and does not fail the run.
 export async function startSuite(knownBugs = []) {
   const KNOWN_BUGS = new Set(knownBugs);

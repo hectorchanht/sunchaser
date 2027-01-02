@@ -13,7 +13,18 @@ import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const MUTATIONS = {
+  "game-road": [
+    ["spawner: birds fly at knee height", "groundY - 86 - Math.random()*30", "groundY - 40 - Math.random()*30"],
+    ["spawner: rocks too tall to clear", ': (kind==="thorn" ? 42 : 38)', ': (kind==="thorn" ? 42 : 420)'],
+    ["spawner: arcs out of reach", "var baseY = groundY - 60 -", "var baseY = groundY - 460 -"],
+    ["jump: no second jump in the air", "P.jumps < 2", "P.jumps < 1"],
+    ["jump: too weak", "jumpV: 920", "jumpV: 420"],
+    ["result: wrong cause printed", 'cause === "flood" ? d.overFloodT', 'cause !== "flood" ? d.overFloodT'],
+    ["result: a tab hides the plaque for good", "  PANEL = key || null;", '  PANEL = key || null; el("ovOver").classList.add("hidden");'],
+    ["result: labels ignore a new language", "  labelIcons();\n  buildRules();", "  buildRules();"],
+  ],
   "game-edges": [
+    ["spawner: obstacles packed too close", "(340 + Math.random()*300) / speedPx() + 0.35", "(150 + Math.random()*300) / speedPx()"],
     ["pause plaque rounds the distance up", "var m = Math.floor(distM), left", "var m = Math.round(distM), left"],
     ["a hidden tab does not pause", "if(document.hidden && state===\"run\") togglePause();", ""],
   ],

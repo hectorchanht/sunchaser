@@ -13,23 +13,11 @@
 //
 //   node tests/game-fairness.test.mjs                       serves this repo checkout
 //   SUNCHASER_ROOT=/path/to/site node tests/game-fairness.test.mjs
-import { startSuite } from "./harness.mjs";
+import { startSuite, halt } from "./harness.mjs";
 
 const KNOWN_BUGS = [];
 const { check, openMounted: open, stop, report } = await startSuite(KNOWN_BUGS);
 const J = JSON.stringify;
-
-// stop the page's own loop, so only the test advances time
-async function halt(page) {
-  // the frame already queued still runs once and asks for the next: wait for that, or it lands mid-test with an old clock
-  await page.evaluate(() => { window.requestAnimationFrame = () => { window.__halted = true; return 0; }; });
-  await page.waitForFunction(() => window.__halted, null, { polling: 20 });
-  await page.evaluate(() => {
-    const safe = window.__safeRun; window.__safeRun = () => { safe(); update(1e-6); };   // the first update places the runner
-    window.__obs = (kind, x, y) => ({ kind, x, y, w: kind === "bird" ? 52 : 60, h: kind === "bird" ? 34 : kind === "thorn" ? 42 : 38, hit: false, grazed: false, warned: 0, ph: 0 });
-    window.__spy = (name, fn) => { const real = ctx[name], got = []; ctx[name] = function (...a) { got.push({ a, fill: ctx.fillStyle }); return real.apply(ctx, a); }; try { fn(); } finally { delete ctx[name]; } return got; };
-  });
-}
 
 async function hitboxSuite() {
   console.log("\n[hitbox]");
