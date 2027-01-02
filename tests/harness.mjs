@@ -54,7 +54,7 @@ export async function startSuite(knownBugs = []) {
   async function openPage({ init = null, block = "https://dawnstudio.app/**", ctx: shared = null, path = "", at = null, lesson = false, ...ctxOpts } = {}) {
     const ctx = shared || await browser.newContext({ viewport: { width: 390, height: 844 }, ...ctxOpts });
     // every suite but first-lesson plays as someone who has had the first lesson (its flood limit would bend their numbers)
-    if (!lesson) await ctx.addInitScript(() => localStorage.setItem("dawn-teach:sunchaser", "done"));
+    if (!lesson) await ctx.addInitScript(() => localStorage.setItem("dawn-teach:sunchaser", "all"));
     if (init) await ctx.addInitScript(init);
     const page = await ctx.newPage();
     const errors = [];

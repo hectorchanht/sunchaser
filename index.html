@@ -440,7 +440,7 @@
 <script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.5.0"></script>
 <!-- Dawn Game Chrome: the one shared header + footer tabs (Dawn-Design §7), loaded by URL only. -->
 <script src="https://dawnstudio.app/lib/dawn-game-chrome/v1/dawn-game-chrome.js"></script>
-<script src="https://dawnstudio.app/lib/dawn-teach/v1/dawn-teach.js"></script>
+<script src="https://dawnstudio.app/lib/dawn-teach/v1/dawn-teach.js?v=1.1.0"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -1021,12 +1021,13 @@ function doFlash(a, col){
 }
 
 /* ---------- actions ---------- */
-/* ---------- first lesson (shared DawnTeach): the first run of a player with no record. While it runs the flood keeps
-   TEACH_GAP metres away, the number the strip prints; it ends with the third step, the skip button or after TEACH_END metres. ---------- */
-var TEACH_GAP = 12, TEACH_END = 400;
+/* ---------- first lesson (shared DawnTeach), for a player with no record: the jump opens the first run, the dash is taught the first
+   time the flood is near (FLOOD_NEAR metres), jade the first time stamina is half gone. While a step shows, the flood keeps
+   TEACH_GAP metres away, the number the bar prints. ---------- */
+var TEACH_GAP = 12, FLOOD_NEAR = 16;
 var TEACH = window.DawnTeach ? DawnTeach.create({ game:"sunchaser", host:"#teach", lang:function(){ return LANG; },
   known:function(){ return best > 0; }, cap:{ glyph:"flood", text:"≥ " + TEACH_GAP + " m" }, steps:[
-    { id:"jump", glyph:"act-jump", target:"#btnJump", text:{ zh:"跳過石", en:"Jump over the rocks", ja:"岩を跳び越える", ko:"바위를 뛰어넘기" } },
+    { id:"jump", open:true, glyph:"act-jump", target:"#btnJump", text:{ zh:"跳過石", en:"Jump over the rocks", ja:"岩を跳び越える", ko:"바위를 뛰어넘기" } },
     { id:"dash", glyph:"dash", target:"#btnDash", text:{ zh:"疾走，拉開洪水", en:"Dash to leave the flood behind", ja:"ダッシュで洪水を引き離す", ko:"대시로 홍수 따돌리기" } },
     { id:"jade", glyph:"jade", text:{ zh:"執玉碎，回體力", en:"Pick up jade to win back stamina", ja:"玉の欠片で体力回復", ko:"옥 조각으로 체력 회복" } } ] }) : null;
 function taught(id){ if(TEACH) TEACH.hit(id); }
@@ -1204,7 +1205,11 @@ function update(dt){
   if(P.crashT > 0) floodGap -= CFG.floodCrash * dt;
   else if(P.dashT > 0) floodGap += CFG.floodDash * dt;
   else floodGap += CFG.floodDrift * dt;
-  if(TEACH && TEACH.on){ if(distM >= TEACH_END) TEACH.finish(); else floodGap = Math.max(TEACH_GAP * CFG.pxPerM, floodGap); }
+  if(TEACH){
+    if(floodGap < FLOOD_NEAR * CFG.pxPerM) TEACH.meet("dash");
+    if(P.stam <= CFG.stamMax / 2) TEACH.meet("jade");
+    if(TEACH.on) floodGap = Math.max(TEACH_GAP * CFG.pxPerM, floodGap);
+  }
   floodGap = Math.max(0, Math.min(CFG.floodSafe + 120, floodGap));
   if(floodGap <= 6){ gameOver("flood"); return; }
 
