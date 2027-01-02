@@ -13,6 +13,10 @@ import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const MUTATIONS = {
+  "game-edges": [
+    ["pause plaque rounds the distance up", "var m = Math.floor(distM), left", "var m = Math.round(distM), left"],
+    ["a hidden tab does not pause", "if(document.hidden && state===\"run\") togglePause();", ""],
+  ],
   "shared-parts": [
     ["analytics: host gate removed", " && location.hostname === 'sunchaser.dawnstudio.app') DA.init", ") DA.init"],
     ["analytics: Do-Not-Track ignored", "if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return true;", ""],

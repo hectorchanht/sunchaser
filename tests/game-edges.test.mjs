@@ -77,9 +77,13 @@ async function autopauseSuite() {
   check("autopause: tab hidden on the start screen changes nothing", s === "ready", s);
   await hide(false);
 
-  await page.evaluate(() => { __cleanRun(); distM = 123.9; });
-  await hide(true);
-  s = await page.evaluate(() => ({ state, d: distM, ov: document.getElementById("ovPause").classList.contains("hidden"), line: document.getElementById("pauseLine").textContent }));
+  // set, hide and read in one call: a frame in between would move distM past 124
+  s = await page.evaluate(() => {
+    __cleanRun(); distM = 123.9;
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    return { state, d: distM, ov: document.getElementById("ovPause").classList.contains("hidden"), line: document.getElementById("pauseLine").textContent };
+  });
   check("autopause: tab hidden mid-run pauses and shows the pause plaque", s.state === "pause" && s.ov === false, JSON.stringify(s));
   check("autopause: pause plaque prints the floored distance", s.line.includes("123"), s.line);
   await page.waitForTimeout(300);
