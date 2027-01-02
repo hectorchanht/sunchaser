@@ -113,6 +113,7 @@
         position:absolute; top:calc(52px + env(safe-area-inset-top)); left:10px; right:10px; z-index:5;
         display:flex; gap:8px; pointer-events:none;
       }
+      #teach{ position:absolute; left:0; right:0; top:calc(var(--dgc-top, 52px) + 60px); z-index:5; display:flex; justify-content:center; pointer-events:none; }  /* first lesson: under the meters, in the sky */
       .meter{ flex:1; }
       .meter .mlab{
         display:flex; justify-content:space-between; align-items:center;
@@ -198,7 +199,7 @@
       .legend .gi{ color:var(--gold); font-size:15px; }
       .series{ font-size:12px; color:var(--ink-dim); margin:14px 0 0; }
       /* the run meters and DASH/JUMP carry nothing before the first run, and the start plaque sits over them (design lint T11) */
-      #wrap:has(#ovStart:not(.hidden)) #meters, #wrap:has(#ovStart:not(.hidden)) #touch{ visibility:hidden; }
+      #wrap:has(#ovStart:not(.hidden)) #meters, #wrap:has(#ovStart:not(.hidden)) #touch, #wrap:has(.overlay:not(.hidden)) #teach{ visibility:hidden; }
       .statgrid{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:10px 0 14px; }
       .statgrid .pill{ font-size:15px; padding:7px 14px; }
       .newrec{
@@ -331,6 +332,8 @@
         </div>
       </div>
 
+      <div id="teach"></div>
+
       <div id="touch">
         <div class="btn btn-round btn-jade" id="btnDash" role="button" data-g="dash" data-ia="dashb"></div>
         <button class="pill jade" id="btnUseStam" type="button" data-ia="stamItem" hidden><span class="gi" data-g="stamina-up"></span><span class="val" id="hStamCount">×0</span></button>
@@ -437,6 +440,7 @@
 <script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.5.0"></script>
 <!-- Dawn Game Chrome: the one shared header + footer tabs (Dawn-Design §7), loaded by URL only. -->
 <script src="https://dawnstudio.app/lib/dawn-game-chrome/v1/dawn-game-chrome.js"></script>
+<script src="https://dawnstudio.app/lib/dawn-teach/v1/dawn-teach.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -1017,6 +1021,15 @@ function doFlash(a, col){
 }
 
 /* ---------- actions ---------- */
+/* ---------- first lesson (shared DawnTeach): the first run of a player with no record. While it runs the flood keeps
+   TEACH_GAP metres away, the number the strip prints; it ends with the third step, the skip button or after TEACH_END metres. ---------- */
+var TEACH_GAP = 12, TEACH_END = 400;
+var TEACH = window.DawnTeach ? DawnTeach.create({ game:"sunchaser", host:"#teach", lang:function(){ return LANG; },
+  known:function(){ return best > 0; }, cap:{ glyph:"flood", text:"≥ " + TEACH_GAP + " m" }, steps:[
+    { id:"jump", glyph:"act-jump", target:"#btnJump", text:{ zh:"跳過石", en:"Jump over the rocks", ja:"岩を跳び越える", ko:"바위를 뛰어넘기" } },
+    { id:"dash", glyph:"dash", target:"#btnDash", text:{ zh:"疾走，拉開洪水", en:"Dash to leave the flood behind", ja:"ダッシュで洪水を引き離す", ko:"대시로 홍수 따돌리기" } },
+    { id:"jade", glyph:"jade", text:{ zh:"執玉碎，回體力", en:"Pick up jade to win back stamina", ja:"玉の欠片で体力回復", ko:"옥 조각으로 체력 회복" } } ] }) : null;
+function taught(id){ if(TEACH) TEACH.hit(id); }
 function jump(){
   if(state !== "run") return;
   ac();
@@ -1026,6 +1039,7 @@ function jump(){
 function dash(){
   if(state !== "run" || P.dashCd > 0 || P.stam < CFG.dashCost) return;
   ac();
+  taught("dash");
   P.dashT = CFG.dashTime; P.dashCd = CFG.dashCd; P.stam -= CFG.dashCost;
   SFX.dash(); pop(P.x+44, groundY+P.y-70, "−"+CFG.dashCost, "#efe3c2", 20, 0, "stamina");
   burst(P.x, P.y+40, "#d9c9a3", 8, 130);
@@ -1039,6 +1053,7 @@ function startRun(){
   clearCeremony(); CER = null;
   if(PANEL) toRunTab();
   reset(); state = "run"; ac();
+  if(TEACH) TEACH.start();
   RELOCK = false; if(LOCK) LOCK.roundStart();
   el("overWhy").open = false;
   hideOv("ovStart"); hideOv("ovOver");
@@ -1189,6 +1204,7 @@ function update(dt){
   if(P.crashT > 0) floodGap -= CFG.floodCrash * dt;
   else if(P.dashT > 0) floodGap += CFG.floodDash * dt;
   else floodGap += CFG.floodDrift * dt;
+  if(TEACH && TEACH.on){ if(distM >= TEACH_END) TEACH.finish(); else floodGap = Math.max(TEACH_GAP * CFG.pxPerM, floodGap); }
   floodGap = Math.max(0, Math.min(CFG.floodSafe + 120, floodGap));
   if(floodGap <= 6){ gameOver("flood"); return; }
 
@@ -1268,6 +1284,7 @@ function update(dt){
     // graze: passed close without touching
     if(!o.hit && !o.grazed && o.x + o.w < px){
       o.grazed = true;
+      if(o.kind !== "bird") taught("jump");   // an untouched rock or thorn behind you was jumped
       var gap = Math.abs((py+ph) - hy);
       if(gap < CFG.grazePx + 30 && P.y < 0 || (o.kind==="bird" && Math.abs((py) - (hy+hh)) < 20)){
         P.stam = Math.min(CFG.stamMax, P.stam + 1); SFX.graze();
@@ -1285,7 +1302,7 @@ function update(dt){
     var d2 = dx*dx + dy*dy;
     if(d2 < 46*46){ s.x += dx*0.25; s.y += dy*0.25; }   // magnet
     if(d2 < 30*30){
-      SHARDS.splice(j,1); shardsGot++; shardCombo++;
+      SHARDS.splice(j,1); shardsGot++; shardCombo++; taught("jade");
       P.stam = Math.min(CFG.stamMax, P.stam + CFG.shardStam);
       SFX.shard(shardCombo);
       pop(s.x, s.y-14, "+1", "#7fe0ae", 18, 0, "jade");

@@ -20,3 +20,5 @@ Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
 **Buttons (canon conv-676):** one source, the `.btn` block in `index.html`. `.btn` is the bronze HUD button; add one colour (`-gold`, `-dim`, `-jade`, `-alert`) and one shape (`-bar`, `-field`, `-square`, `-seg`, `-round`, `-wide`, `-price`). A view places a button, it never paints one. Test: `node tests/buttons.test.mjs [--live]`.
 
 **Popups (canon conv-679):** the pause plaque and the Records / How to play / Settings tabs close on a press that starts and ends outside the plaque, through `OVERLAY_CLOSE` in `index.html`, which calls the function their own control uses. The title and the result must be answered and carry `data-must-answer`. Test: `node tests/popup.test.mjs [--live]`.
+
+**First lesson:** the first run of a player with no record teaches jump, dash and jade through the shared [dawn-teach](https://dawnstudio.app/lib/dawn-teach/v1/dawn-teach.js). Until it ends (at the latest after `TEACH_END` metres) the flood stays at least `TEACH_GAP` metres away, the number the strip prints. Test: `tests/first-lesson.test.mjs`.

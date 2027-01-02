@@ -51,8 +51,10 @@ export async function startSuite(knownBugs = []) {
   // A phone-sized page on the game. `block`: which shared libs answer 404, all of them by default (the game shows its fallbacks).
   // `ctx`: a second tab in that context. `path`: what to open, e.g. "?lang=en".
   // `at`: an https origin the page believes it is on; every request to it is answered by this server, none leaves the machine.
-  async function openPage({ init = null, block = "https://dawnstudio.app/**", ctx: shared = null, path = "", at = null, ...ctxOpts } = {}) {
+  async function openPage({ init = null, block = "https://dawnstudio.app/**", ctx: shared = null, path = "", at = null, lesson = false, ...ctxOpts } = {}) {
     const ctx = shared || await browser.newContext({ viewport: { width: 390, height: 844 }, ...ctxOpts });
+    // every suite but first-lesson plays as someone who has had the first lesson (its flood limit would bend their numbers)
+    if (!lesson) await ctx.addInitScript(() => localStorage.setItem("dawn-teach:sunchaser", "done"));
     if (init) await ctx.addInitScript(init);
     const page = await ctx.newPage();
     const errors = [];

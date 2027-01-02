@@ -53,7 +53,7 @@ async function open({ lib = "live" } = {}) {
         const e = n.parentElement; let t = n.textContent.trim(); if (!t || /^(SCRIPT|STYLE)$/.test(e.tagName)) continue;
         if (e.classList.contains("unit")) t = "1 " + t;
         const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect();
-        if (b.width < 2 || !e.checkVisibility({ visibilityProperty: true }) || e.closest("h1.title")) continue;
+        if (b.width < 2 || e.getBoundingClientRect().width < 2 || !e.checkVisibility({ visibilityProperty: true }) || e.closest("h1.title")) continue;
         if (bare(t)) out.push(t);
       }
       return out;
