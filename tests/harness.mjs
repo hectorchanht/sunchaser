@@ -1,5 +1,6 @@
 // Shared setup for the game-*.test.mjs suites: serve the site, launch Chromium, count checks.
-// Import it in a new suite; do not paste it (conv-582). SUNCHASER_ROOT serves another copy of the site.
+// Import it in a new suite; do not paste it (conv-582). SUNCHASER_ROOT serves another copy of the site;
+// --live opens https://sunchaser.dawnstudio.app/ instead.
 import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
@@ -44,9 +45,10 @@ export async function startSuite(knownBugs = []) {
     if (!f.startsWith(ROOT) || !existsSync(f)) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { "content-type": types[extname(f)] || "application/octet-stream" }); res.end(readFileSync(f));
   }).listen(0);
-  const base = `http://127.0.0.1:${server.address().port}/`;
+  const live = process.argv.includes("--live");
+  const base = live ? "https://sunchaser.dawnstudio.app/" : `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch();
-  console.log("serving " + ROOT);
+  console.log(live ? "opening " + base : "serving " + ROOT);
 
   // A phone-sized page on the game. `block`: which shared libs answer 404, all of them by default (the game shows its fallbacks).
   // `ctx`: a second tab in that context. `path`: what to open, e.g. "?lang=en".

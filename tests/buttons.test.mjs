@@ -22,7 +22,7 @@ const css = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => 
 const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sels: m[1].split(",").map((s) => s.trim()), body: m[2] }));
 const split = (s) => (s || "").split(/\s+/).filter(Boolean);
 const buttons = [];
-for (const [tag] of html.matchAll(/<(?:button\b|\w+\b[^>]*\srole="button")[^>]*>/g)) buttons.push({ id: tag.match(/\sid="([^"]+)"/)?.[1] || "", classes: split(tag.match(/\sclass="([^"]*)"/)?.[1]) });
+for (const [tag] of html.matchAll(/<(?:button\b|\w+\b[^>]*\srole="button"|label\b[^>]*\sclass="[^"]*\bbtn\b)[^>]*>/g)) buttons.push({ id: tag.match(/\sid="([^"]+)"/)?.[1] || "", classes: split(tag.match(/\sclass="([^"]*)"/)?.[1]) });
 for (const m of html.matchAll(/(\w+)\s*=\s*document\.createElement\("button"\)/g)) {
   const after = html.slice(m.index, m.index + 300), prop = (p) => after.match(new RegExp(`\\b${m[1]}\\.${p}\\s*=\\s*"([^"]*)"`))?.[1];
   buttons.push({ id: prop("id") || "", classes: split(prop("className")) });

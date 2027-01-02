@@ -21,4 +21,6 @@ Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
 
 **Popups (canon conv-679):** the pause plaque and the Records / How to play / Settings tabs close on a press that starts and ends outside the plaque, through `OVERLAY_CLOSE` in `index.html`, which calls the function their own control uses. The title and the result must be answered and carry `data-must-answer`. Test: `node tests/popup.test.mjs [--live]`.
 
+**Difficulty picker:** native radios in the shared kit's `dc-segmented` control ([dawn-components](https://dawnstudio.app/lib/dawn-components/v2/components.css), by URL), so the arrow keys pick a tier; if the kit does not load, a tap still works. Test: `node tests/kit-controls.test.mjs [--live]`, run by CI on every push.
+
 **First lesson:** a player with no record learns the jump at the start, the dash the first time the flood is within `FLOOD_NEAR` metres and jade the first time stamina is half gone, through the shared [dawn-teach](https://dawnstudio.app/lib/dawn-teach/v1/dawn-teach.js). While a step shows, the flood stays at least `TEACH_GAP` metres away, the number the bar prints. Test: `tests/first-lesson.test.mjs`.

@@ -3,6 +3,7 @@
 //
 //   node tests/mutate.mjs                 every suite listed below
 //   node tests/mutate.mjs shared-parts    one suite
+//   node tests/mutate.mjs shared-parts 1/4   every 4th of its breaks: start 1/4 to 4/4 side by side to finish sooner
 //
 // New suite: add its breaks to MUTATIONS as [name, text in index.html, replacement].
 // Exit 1 = a break survived (the suite missed it) or its text is no longer in index.html (update the entry).
@@ -28,6 +29,19 @@ const MUTATIONS = {
     ["pause plaque rounds the distance up", "var m = Math.floor(distM), left", "var m = Math.round(distM), left"],
     ["a hidden tab does not pause", "if(document.hidden && state===\"run\") togglePause();", ""],
   ],
+  "kit-controls": [
+    ["picker: a choice is not applied", 'addEventListener("change", function(e){\n  if(', 'addEventListener("x", function(e){\n  if('],
+    ["picker: the checked tier is not the saved one", "r.checked = r.value === DIFF;", ""],
+    ["picker: three groups, three Tab stops", 'name="diff" value="hard"', 'name="diff2" value="hard"'],
+    ["picker: the run does not take the keys back", 'if(at && at.closest(".diffseg")) at.blur();', ""],
+    ["picker: keys on a radio reach the game", 'if(on && on.closest("input,textarea")) return;', ""],
+    ["picker: kit not loaded", '<link rel="stylesheet" href="https://dawnstudio.app/lib/dawn-components/v2/components.css">', ""],
+    ["picker: the chosen tier looks like the others", ".btn-seg:has(:checked){ background:var(--bronze);", ".btn-seg:has(:checked){"],
+    ["picker: no ring on the focused tier", ".btn-seg:has(:focus-visible){ outline:2px solid", ".btn-seg:has(:focus-visible){ outline:0 solid"],
+    ["picker: the group has no name", 'role="radiogroup" data-ia="diffLab"', 'role="radiogroup"'],
+    ["picker: a tier has no name", 'value="hard" data-ia="diffHard"', 'value="hard"'],
+    ["the kit takes the other buttons' focus ring", ":where(:focus-visible){ outline:revert; }", ""],
+  ],
   "shared-parts": [
     ["analytics: host gate removed", " && location.hostname === 'sunchaser.dawnstudio.app') DA.init", ") DA.init"],
     ["analytics: Do-Not-Track ignored", "if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return true;", ""],
@@ -50,6 +64,8 @@ const MUTATIONS = {
 
 const TESTS = dirname(fileURLToPath(import.meta.url)), ROOT = join(TESTS, "..");
 const suites = process.argv[2] ? [process.argv[2]] : Object.keys(MUTATIONS);
+const [part, parts] = (process.argv[3] || "1/1").split("/").map(Number);
+if (!(part >= 1 && part <= parts)) throw new Error("the part must look like 1/4");
 const html = readFileSync(join(ROOT, "index.html"), "utf8");
 const site = mkdtempSync(join(tmpdir(), "sunchaser-mutate-"));
 let bad = 0;
@@ -60,7 +76,7 @@ try {
     const run = () => spawnSync("node", [join(TESTS, suite + ".test.mjs")], { env: { ...process.env, SUNCHASER_ROOT: site }, encoding: "utf8" });
     writeFileSync(join(site, "index.html"), html);
     if (run().status !== 0) throw new Error(`${suite} is red on the unbroken page; fix that first`);
-    for (const [name, from, to] of MUTATIONS[suite]) {
+    for (const [name, from, to] of MUTATIONS[suite].filter((_, i) => i % parts === part - 1)) {
       if (!html.includes(from)) { bad++; console.log("  STALE    " + name); continue; }
       writeFileSync(join(site, "index.html"), html.split(from).join(to));
       const r = run(), hit = r.stdout.split("\n").find((l) => l.startsWith("  FAIL"));

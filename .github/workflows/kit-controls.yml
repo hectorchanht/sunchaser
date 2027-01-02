@@ -1,0 +1,22 @@
+# The difficulty picker in a real browser: keyboard, tap, names, both themes, kit blocked; and the suites that use the same picker.
+# Not run here: the rest of `npm test` in tests/.
+name: kit-controls
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  kit-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --no-audit --no-fund && npx playwright install --with-deps --only-shell chromium
+        working-directory: tests
+      - run: node tests/kit-controls.test.mjs
+      - run: node tests/buttons.test.mjs
+      - run: node tests/focus-lock-difficulty.test.mjs
+      - run: node tests/game-flow.test.mjs

@@ -168,8 +168,8 @@ async function difficultySuite() {
   const NAMED = ["baseSpeed", "maxSpeed", "speedPerM", "stamDrain", "crashStam", "crashSlowTime", "sunSpeed", "floodCrash"];
   check("(iv) top tier changes every named number", NAMED.every((k) => top[k] !== normal[k]), NAMED.map((k) => `${k}:${normal[k]}->${top[k]}`).join(" "));
   check("(iv) top tier is harder on each axis", top.baseSpeed > normal.baseSpeed && top.maxSpeed > normal.maxSpeed && top.stamDrain > normal.stamDrain && top.crashStam > normal.crashStam && top.shardStam < normal.shardStam && top.floodCrash > normal.floodCrash && top.floodDrift < normal.floodDrift);
-  check("(iv) top tier named in the game's voice (十日並出)", (await page.locator('.btn-seg[data-diff="inferno"]').getAttribute("aria-label")) === "十日並出");
-  check("(iv) radio state follows the pick", (await page.locator('.btn-seg[data-diff="inferno"]').getAttribute("aria-checked")) === "true");
+  check("(iv) top tier named in the game's voice (十日並出)", (await page.locator('.btn-seg[data-diff="inferno"] input').getAttribute("aria-label")) === "十日並出");
+  check("(iv) radio state follows the pick", await page.locator('.btn-seg[data-diff="inferno"] input').isChecked());
   const plaqueTop = await page.locator("#rulesBox").textContent();
   check("(iv) plaque prints the top-tier numbers", plaqueTop !== plaqueNormal && plaqueTop.includes("−" + top.stamDrain) && plaqueTop.includes("−" + top.crashStam) && plaqueTop.includes(top.sunSpeed + " m/s"), plaqueTop.replace(/\n/g, " | "));
 

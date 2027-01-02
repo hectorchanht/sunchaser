@@ -11,6 +11,8 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>JadeFall 系列 — 逐日 Sun Chaser</title>
     <script>try{var t=localStorage.getItem("dawn-theme");if(["dark","light"].indexOf(t)<0){t="dark";}var r=document.documentElement;r.setAttribute("data-theme",t);r.style.colorScheme=({"dark":"dark","light":"light"}[t]||"light");var m=document.querySelector('meta[name="theme-color"]');if(m){var col=({"dark":"#171310","light":"#f8f1e0"}[t]||{"dark":"#171310","light":"#f8f1e0"}["dark"]);if(col)m.setAttribute("content",col);}var fav=({}[t]);if(fav){var l=document.querySelector('link[rel="icon"]');if(l)l.href=fav;}}catch(e){}</script>
+    <!-- shared kit skin for the difficulty picker, by URL only; before the game's own style, which wins -->
+    <link rel="stylesheet" href="https://dawnstudio.app/lib/dawn-components/v2/components.css">
     <style>
       :root{
         color-scheme: dark;
@@ -89,13 +91,16 @@
       .btn-bar:focus-visible{ outline:2px solid var(--gold); outline-offset:-3px; }
       .btn-field{ min-width:88px; min-height:44px; padding:4px 10px; gap:6px; }
       .btn-square{ min-width:44px; min-height:44px; padding:4px; color:var(--ink-dim); font-size:17px; letter-spacing:normal; }
-      /* one segment of .diffseg */
-      .btn-seg{ gap:1px; min-width:72px; min-height:48px; padding:6px 8px; border:0; border-left:1px solid var(--edge); border-radius:0;
+      /* the kit's stylesheet rings every focused element in its own token, which this page does not set: keep the browser's ring */
+      :where(:focus-visible){ outline:revert; }
+      /* one segment of .diffseg: a label around a native radio (the shared kit's dc-segmented__item hides the radio) */
+      .btn-seg{ flex:0 1 auto; gap:1px; font-weight:400; line-height:normal; min-width:72px; min-height:48px; padding:6px 8px; border:0; border-left:1px solid var(--edge); border-radius:0;
         color:var(--ink-dim); font-size:14px; touch-action:manipulation; }
       .btn-seg:first-child{ border-left:0; }
-      .btn-seg[aria-checked=true]{ background:var(--bronze); color:#171310; font-weight:900; }
-      .btn-seg[data-diff=inferno][aria-checked=true]{ background:var(--danger); color:var(--on-danger); }
-      .btn-seg:focus-visible{ outline:2px solid var(--gold); outline-offset:-2px; }
+      .btn-seg > span{ display:contents; }   /* the suns sit in the label itself, so its gap and colour are theirs */
+      .btn-seg:has(:checked){ background:var(--bronze); color:#171310; font-weight:900; }
+      .btn-seg[data-diff=inferno]:has(:checked){ background:var(--danger); color:var(--on-danger); }
+      .btn-seg:has(:focus-visible){ outline:2px solid var(--gold); outline-offset:-2px; }
       /* thumb control in a run */
       .btn-round{
         pointer-events:auto; user-select:none; width:76px; height:76px; flex-direction:column; gap:1px; text-align:center;
@@ -134,7 +139,7 @@
       #sunFill{ background:repeating-linear-gradient(90deg,var(--gold) 0 8px,#c49b3e 8px 10px); }
       /* ---------- difficulty selector (start plaque) ---------- */
       .diffbar{ display:flex; align-items:center; justify-content:center; gap:8px; margin:0 0 10px; flex-wrap:wrap; }
-      .diffseg{ display:inline-flex; border:1px solid var(--bronze); border-radius:3px; overflow:hidden;
+      .diffseg{ display:inline-flex; min-width:0; margin:0; padding:0; background:none; border:1px solid var(--bronze); border-radius:3px; overflow:hidden;
         box-shadow:inset 0 0 0 1px var(--ring), 0 2px 0 rgba(0,0,0,.4); }
       /* ---------- focus lock (shared Dawn component, skinned to the bronze HUD) ---------- */
       #wrap > .dawn-lock-toggle{ position:absolute; z-index:12; top:calc(6px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right));
@@ -345,11 +350,11 @@
         <div class="plaque">
           <h1 class="title">逐日</h1>
           <div class="diffbar" id="diffBar">
-            <div class="diffseg" role="radiogroup" data-ia="diffLab">
-              <button class="btn btn-seg" type="button" role="radio" data-diff="normal" aria-checked="true" data-g="sun" data-gn="1" data-ia="diffNormal"></button>
-              <button class="btn btn-seg" type="button" role="radio" data-diff="hard" aria-checked="false" data-g="sun" data-gn="2" data-ia="diffHard"></button>
-              <button class="btn btn-seg" type="button" role="radio" data-diff="inferno" aria-checked="false" data-g="sun" data-gn="3" data-ia="diffInferno"></button>
-            </div>
+            <fieldset class="dc-segmented diffseg" role="radiogroup" data-ia="diffLab">
+              <label class="dc-segmented__item btn btn-seg" data-diff="normal"><input type="radio" name="diff" value="normal" data-ia="diffNormal" checked><span aria-hidden="true" data-g="sun" data-gn="1" data-ia="diffNormal"></span></label>
+              <label class="dc-segmented__item btn btn-seg" data-diff="hard"><input type="radio" name="diff" value="hard" data-ia="diffHard"><span aria-hidden="true" data-g="sun" data-gn="2" data-ia="diffHard"></span></label>
+              <label class="dc-segmented__item btn btn-seg" data-diff="inferno"><input type="radio" name="diff" value="inferno" data-ia="diffInferno"><span aria-hidden="true" data-g="sun" data-gn="3" data-ia="diffInferno"></span></label>
+            </fieldset>
           </div>
           <div class="starter-card" id="starterCard">
             <span class="gi" data-g="gift" data-ia="starterTitle"></span>
@@ -1054,6 +1059,8 @@ function startRun(){
   clearCeremony(); CER = null;
   if(PANEL) toRunTab();
   reset(); state = "run"; ac();
+  var at = document.activeElement;   // a radio keeps its arrow keys: let go of the picker, or ArrowRight would not dash
+  if(at && at.closest(".diffseg")) at.blur();
   if(TEACH) TEACH.start();
   RELOCK = false; if(LOCK) LOCK.roundStart();
   el("overWhy").open = false;
@@ -1619,9 +1626,7 @@ document.addEventListener("visibilitychange", function(){ if(document.hidden && 
 
 /* ---------- difficulty selector ---------- */
 function renderDifficulty(){
-  document.querySelectorAll(".btn-seg").forEach(function(b){
-    b.setAttribute("aria-checked", b.getAttribute("data-diff") === DIFF ? "true" : "false");
-  });
+  document.querySelectorAll(".diffseg input").forEach(function(r){ r.checked = r.value === DIFF; });
 }
 function setDifficulty(id){
   if(state === "run" || state === "pause") return false;   // never mid-round
@@ -1631,8 +1636,8 @@ function setDifficulty(id){
   return true;
 }
 window.setDifficulty = setDifficulty;
-document.querySelectorAll(".btn-seg").forEach(function(b){
-  b.addEventListener("click", function(){ setDifficulty(b.getAttribute("data-diff")); });
+document.querySelector(".diffseg").addEventListener("change", function(e){
+  if(!setDifficulty(e.target.value)) renderDifficulty();   // refused mid-round: show the tier in play again
 });
 
 /* ---------- GAME FOCUS LOCK (Hector GOLD 2026-11-21) ----------

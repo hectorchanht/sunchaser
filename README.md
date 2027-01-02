@@ -21,4 +21,6 @@ Baseline commit = 2026-11-30 線上網站的 snapshot，逐 byte 相同。
 
 **Popup（canon conv-679）：** 暫停牌及「紀錄」／「玩法」／「設定」分頁，在牌外按下並放開即關閉，經 `OVERLAY_CLOSE`（`index.html`）呼叫其自身按鈕所用 function。標題及結算須作答，故標 `data-must-answer`。測試：`node tests/popup.test.mjs [--live]`。
 
+**難度選擇：** 原生 radio，外觀取自共用 kit 的 `dc-segmented`（以 URL 載入 [dawn-components](https://dawnstudio.app/lib/dawn-components/v2/components.css)），方向鍵即可選擇；kit 載入失敗時仍可點按。測試：`node tests/kit-controls.test.mjs [--live]`，CI 每次 push 均執行。
+
 **首課：** 未有紀錄的玩家，開局學跳，洪水首次近至 `FLOOD_NEAR` 米才學疾走，體力首次剩一半才學執玉，經共用 [dawn-teach](https://dawnstudio.app/lib/dawn-teach/v1/dawn-teach.js) 提示。提示顯示期間，洪水至少相距 `TEACH_GAP` 米，與提示所印數字相同。測試：`tests/first-lesson.test.mjs`。

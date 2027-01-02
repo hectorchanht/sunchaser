@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node publish.test.mjs && node buttons.test.mjs && node indexing.test.mjs && node series-name.test.mjs && node favicon.test.mjs && node focus-lock-difficulty.test.mjs && node game-chrome.test.mjs && node popup.test.mjs && node icon-law.test.mjs && node theme.test.mjs && node game-fairness.test.mjs && node game-state.test.mjs && node shared-parts.test.mjs && node game-road.test.mjs && node first-lesson.test.mjs",
-    "test:live": "node buttons.test.mjs --live && node focus-lock-difficulty.test.mjs --live && node game-chrome.test.mjs --live && node popup.test.mjs --live && node icon-law.test.mjs --live && node first-lesson.test.mjs --live",
+    "test": "node publish.test.mjs && node buttons.test.mjs && node indexing.test.mjs && node series-name.test.mjs && node favicon.test.mjs && node focus-lock-difficulty.test.mjs && node game-chrome.test.mjs && node popup.test.mjs && node icon-law.test.mjs && node theme.test.mjs && node game-fairness.test.mjs && node game-state.test.mjs && node kit-controls.test.mjs && node shared-parts.test.mjs && node game-road.test.mjs && node first-lesson.test.mjs",
+    "test:live": "node buttons.test.mjs --live && node focus-lock-difficulty.test.mjs --live && node game-chrome.test.mjs --live && node popup.test.mjs --live && node icon-law.test.mjs --live && node first-lesson.test.mjs --live && node kit-controls.test.mjs --live",
     "test:theme": "node theme.test.mjs",
     "test:favicon": "node favicon.test.mjs",
     "test:buttons": "node buttons.test.mjs",
